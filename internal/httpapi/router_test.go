@@ -15,6 +15,10 @@ import (
 func TestRouterEndpoints(t *testing.T) {
 	wd, _ := os.Getwd()
 	root := filepath.Clean(filepath.Join(wd, "..", ".."))
+	arch, err := archive.Load(root)
+	if err != nil {
+		t.Fatalf("Load archive: %v", err)
+	}
 	h := NewRouter(ServerOptions{Root: root})
 
 	// 1. Health
@@ -34,8 +38,9 @@ func TestRouterEndpoints(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &data); err != nil {
 		t.Fatalf("invalid JSON from /api/archive: %v", err)
 	}
-	if data.Meta.Proband != "sokolov-alexey-1996" || data.Counts.Total < 50 {
-		t.Fatalf("unexpected archive payload: proband=%s total=%d", data.Meta.Proband, data.Counts.Total)
+	if data.Meta.Proband != arch.Config.Proband || data.Counts.Total != len(arch.People) {
+		t.Fatalf("unexpected archive payload: proband=%s (want %s) total=%d (want %d)",
+			data.Meta.Proband, arch.Config.Proband, data.Counts.Total, len(arch.People))
 	}
 
 	// 3. GEDCOM download
