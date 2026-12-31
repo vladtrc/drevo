@@ -32,7 +32,7 @@ conventions:
     /unclassified/ и регистрируются в /unclassified/index.yaml.
   reciprocal_links_rule: >
     Связи father / mother <-> children и spouses проверяются валидатором на симметричность
-    (scripts/validate.py), а даты — на биологическую и хронологическую корректность.
+    (drevo check / internal/archive/validate.go), а даты — на биологическую и хронологическую корректность.
 
 enums:
   sex: [M, F, U]

@@ -1,4 +1,4 @@
-name: Проверка архива
+name: Проверка drevo (Go + SolidJS)
 
 on:
   push:
@@ -6,27 +6,36 @@ on:
   pull_request:
 
 jobs:
-  validate-and-test:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Go
+        uses: actions/setup-go@v5
         with:
-          python-version: '3.12'
+          go-version: '1.24'
 
-      - name: Install dependencies
-        run: python3 -m pip install -r requirements.txt
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
 
-      - name: Validate schema, links and hashes
-        run: make check
-
-      - name: Build offline and public sites
+      - name: Build SolidJS frontend
+        working-directory: web
         run: |
-          make build
-          make build-public
-          make build
+          npm ci
+          npm run typecheck
+          npm run build
 
-      - name: Run unit tests
-        run: make test
+      - name: Run Go tests
+        run: go test -v ./...
+
+      - name: Build drevo binary and validate archive
+        run: |
+          go build -o bin/drevo ./cmd/drevo
+          ./bin/drevo check
+          ./bin/drevo build --public
+          ./bin/drevo build

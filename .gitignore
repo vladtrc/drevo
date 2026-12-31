@@ -3,10 +3,10 @@ context/
 _raw/
 _backup/
 
-# Собранные временные файлы
-__pycache__/
-*.pyc
-.DS_Store
-Thumbs.db
+# Сборочные артефакты
+bin/
+web/node_modules/
 family-archive.zip
 *.tmp
+.DS_Store
+Thumbs.db
