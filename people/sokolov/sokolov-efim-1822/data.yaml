@@ -1,0 +1,40 @@
+id: sokolov-efim-1822
+name:
+  full: Соколов Ефим Назарович
+  short: Ефим Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 7
+  relation: пра4дед по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1822
+  date: ~1822
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-grigoriy-1854
+  - sokolov-trofim-1850
+  father:
+    id: sokolov-nazar-1790
+    status: hypothesis
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1894
+  date: '1894'
+occupation: однодворец (X ревизия 1858 г.)

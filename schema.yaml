@@ -1,0 +1,181 @@
+schema_version: "2.1"
+title: "Семейный архив — универсальная схема хранения (Person-Bundle)"
+description: >
+  Единый контракт для хранения генеалогического архива в Git.
+  Каждый человек хранится в отдельной папке /people/<фамилия-или-группа>/<person-id>/data.yaml
+  вместе со своими документами в docs/. Все связи строятся по глобально уникальному полю id,
+  поэтому переименование или перенос папки в другую фамильную директорию не ломает граф.
+  Ветви (bloodline.branch) задаются в archive.yaml -> branches (плюс зарезервированное значение proband).
+
+conventions:
+  person_folder_pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+  person_folder_naming: >
+    Путь: /people/<фамилия>/<имя-год>/data.yaml (латиницей, lowercase, через дефис),
+    например: people/sokolov/ivan-1892/data.yaml.
+    Поле id внутри data.yaml должно быть глобально уникальным (<фамилия>-<имя>-<год>).
+  reserved_root_dirs:
+    - people
+    - unclassified
+    - site
+    - scripts
+    - tests
+    - context
+    - _raw
+    - _backup
+  docs_ownership_rule: >
+    Документы человека лежат в его папке people/<группа>/<id>/docs/.
+    Если скан относится к нескольким людям (брак, рождение ребёнка, ревизия двора),
+    оригинал хранится у одного основного фигуранта, а остальные указывают перекрёстную ссылку
+    ref: ../../<группа>/<id>/docs/<file> без дублирования файла.
+  unclassified_rule: >
+    Зацепки без доказанного родства, общие карты, описи и неразобранные фото кладутся в
+    /unclassified/ и регистрируются в /unclassified/index.yaml.
+  reciprocal_links_rule: >
+    Связи father / mother <-> children и spouses проверяются валидатором на симметричность
+    (scripts/validate.py), а даты — на биологическую и хронологическую корректность.
+
+enums:
+  sex: [M, F, U]
+  living: [living, deceased, unknown]
+  privacy: [public, family_only, restricted]
+  bloodline_scope:
+    - direct            # прямой кровный предок или пробанд
+    - blood_sibling     # родной брат/сестра прямого предка или пробанда
+    - blood_candidate   # кандидат / гипотеза в кровные предки или братья/сёстры
+    - inlaw             # свойственник (не кровный род)
+    - godparent         # восприемник (крёстный) / свидетель / поручитель
+  # Допустимые значения bloodline.branch читаются динамически из archive.yaml -> branches (+ proband)
+  status: [confirmed, candidate, hypothesis, excluded]
+  confidence: [high, moderate, low]
+  calendar: [gregorian, julian, unknown]
+  date_precision: [exact, month, year, circa, before, after, range]
+  doc_type:
+    - portrait
+    - birth_cert
+    - marriage_cert
+    - death_cert
+    - census
+    - military
+    - family_doc
+    - archive_dossier
+    - oral
+    - lead
+  gallery_category: [archive, family, portrait, none]
+
+person_schema:
+  required: [id, name, sex, living, bloodline, status]
+  properties:
+    id:
+      type: string
+      description: "Глобально уникальный slug (напр. sokolov-ivan-1892)"
+    name:
+      type: object
+      required: [full]
+      properties:
+        full: { type: string, description: "Каноническое ФИО" }
+        short: { type: string, description: "Короткое имя для подписей на древе" }
+        surname: { type: string, nullable: true }
+        maiden_surname: { type: string, nullable: true }
+        given: { type: string, nullable: true }
+        patronymic: { type: string, nullable: true }
+        as_written: { type: "list[string]", description: "Дословные написания из документов" }
+        variants: { type: "list[string]", description: "Фонетические/орфографические варианты" }
+    sex: { type: "enum(sex)" }
+    living: { type: "enum(living)" }
+    privacy: { type: "enum(privacy)", default: public }
+    bloodline:
+      type: object
+      required: [scope, branch]
+      properties:
+        scope: { type: "enum(bloodline_scope)" }
+        branch: { type: "branch_key (archive.yaml -> branches | proband)" }
+        generation: { type: integer, nullable: true }
+        relation: { type: string, description: "Родство относительно пробанда" }
+    status: { type: "enum(status)" }
+    confidence: { type: "enum(confidence)", default: moderate }
+    portrait:
+      type: string
+      nullable: true
+      description: "Путь к главному портрету относительно папки человека (docs/...)"
+    birth:
+      type: object
+      properties:
+        year: { type: integer, nullable: true }
+        date: { type: string, nullable: true }
+        calendar: { type: "enum(calendar)", default: gregorian }
+        precision: { type: "enum(date_precision)", default: year }
+        place: { type: string, nullable: true }
+        places_full: { type: string, nullable: true }
+        jurisdiction: { type: string, nullable: true }
+        lat: { type: float, nullable: true }
+        lon: { type: float, nullable: true }
+    death:
+      type: object
+      properties:
+        year: { type: integer, nullable: true }
+        end_year: { type: integer, nullable: true }
+        date: { type: string, nullable: true }
+        calendar: { type: "enum(calendar)", default: gregorian }
+        place: { type: string, nullable: true }
+    lifespan_label: { type: string, nullable: true }
+    occupation: { type: string, nullable: true }
+    confession: { type: string, nullable: true }
+    relations:
+      type: object
+      properties:
+        father: { type: "slug | object | null" }
+        mother: { type: "slug | object | null" }
+        spouses: { type: "list[slug | object]" }
+        children: { type: "list[slug | object]" }
+        siblings: { type: "list[slug | object]" }
+        summary: { type: string, nullable: true }
+    docs:
+      type: "list[object]"
+      item_properties:
+        id: { type: string }
+        title: { type: string }
+        type: { type: "enum(doc_type)" }
+        date: { type: string, nullable: true }
+        file: { type: string, nullable: true, description: "Локальный файл: docs/<name>" }
+        ref: { type: string, nullable: true, description: "Кросс-ссылка на файл другого человека или unclassified" }
+        url: { type: string, nullable: true, description: "Ссылка на первоисточник в онлайн-архиве" }
+        archive_ref: { type: string, nullable: true, description: "Архивный шифр (Ф., Оп., Д., л.)" }
+        sha256: { type: string, nullable: true }
+        summary: { type: string, nullable: true }
+        gallery: { type: boolean, default: true }
+        gallery_category: { type: "enum(gallery_category)", default: archive }
+        redistributable:
+          type: boolean
+          default: false
+          description: "Разрешено ли публиковать скан в --public сборке (false = показать только шифр и ссылку)"
+    claims:
+      type: "list[object]"
+      description: "Проверяемые утверждения, доказательства (Mills 3x3) и гипотезы"
+    site:
+      type: object
+      properties:
+        groups: { type: "list[string]" }
+        tree_parent: { type: string, nullable: true }
+        tree_dashed: { type: boolean, default: false }
+        sib_mode: { type: string, nullable: true }
+        island: { type: string, nullable: true }
+    notes: { type: string, nullable: true }
+
+unclassified_schema:
+  file: "unclassified/index.yaml"
+  item_properties:
+    id: { type: string }
+    title: { type: string }
+    file: { type: string }
+    type: { type: "enum(doc_type)" }
+    date: { type: string, nullable: true }
+    archive_ref: { type: string, nullable: true }
+    url: { type: string, nullable: true }
+    sha256: { type: string, nullable: true }
+    summary: { type: string, nullable: true }
+    related_branches: { type: "list[string]" }
+    possible_people: { type: "list[string]" }
+    gallery: { type: boolean, default: true }
+    gallery_category: { type: "enum(gallery_category)", default: archive }
+    redistributable: { type: boolean, default: false }
+    status: { type: string, default: "unclassified" }

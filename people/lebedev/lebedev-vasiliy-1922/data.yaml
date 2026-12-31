@@ -1,0 +1,38 @@
+id: lebedev-vasiliy-1922
+name:
+  full: Лебедев Василий Ильич
+  short: Василий Лебедев
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: lebedev
+  generation: 4
+  relation: брат пра1деда Андрея
+status: confirmed
+confidence: high
+birth:
+  year: 1922
+  date: '1922'
+  calendar: gregorian
+  precision: year
+  place: г. Казань
+  lat: 55.796
+  lon: 49.106
+relations:
+  father: lebedev-ilya-1891
+  mother: lebedeva-varvara-1894
+  siblings:
+  - lebedev-andrey-1919
+site:
+  groups:
+  - all
+  - confirmed
+  - ww2
+  tree_parent: lebedev-andrey-1919
+  sib_mode: sameRing
+death:
+  year: 1995
+  date: '1995'

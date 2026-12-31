@@ -1,0 +1,39 @@
+id: gromov-mikhail-1912
+name:
+  full: Громов Михаил Семёнович
+  short: Михаил Громов
+  surname: Громов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 4
+  relation: брат пра1бабушки Екатерины
+status: confirmed
+confidence: high
+birth:
+  year: 1912
+  date: '1912'
+  calendar: julian
+  precision: year
+  place: г. Тамбов
+  lat: 52.721
+  lon: 41.452
+relations:
+  father: gromov-semen-1885
+  mother: gromova-akulina-1889
+  siblings:
+  - gromova-ekaterina-1916
+site:
+  groups:
+  - all
+  - confirmed
+  - ww2
+  - voronezh
+  tree_parent: gromova-ekaterina-1916
+  sib_mode: sameRing
+death:
+  year: 1979
+  date: '1979'

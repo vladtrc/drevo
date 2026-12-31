@@ -1,0 +1,46 @@
+id: volkov-petr-1918
+name:
+  full: Волков Пётр Семёнович
+  short: Пётр Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 4
+  relation: пра1дед (ветвь Волковых)
+status: confirmed
+confidence: high
+birth:
+  year: 1918
+  date: '1918'
+  calendar: gregorian
+  precision: year
+  place: г. Пермь
+  lat: 58.01
+  lon: 56.25
+relations:
+  children:
+  - volkov-nikolay-1944
+  - volkova-valentina-1941
+  - volkov-vladimir-1949
+  spouses:
+  - karpova-nadezhda-1919
+  father: volkov-semen-1889
+  mother: volkova-anastasiya-1892
+  siblings:
+  - volkov-grigoriy-1915
+  - volkova-zinaida-1922
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ww2
+  - ural
+death:
+  year: 1991
+  date: '1991'
+occupation: токарь, труженик тыла

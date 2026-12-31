@@ -1,0 +1,37 @@
+id: sokolov-trofim-1850
+name:
+  full: Соколов Трофим Ефимович
+  short: Трофим Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 6
+  relation: брат пра3деда Григория
+status: confirmed
+confidence: high
+birth:
+  year: 1850
+  date: '1850'
+  calendar: julian
+  precision: year
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  father: sokolov-efim-1822
+  siblings:
+  - sokolov-grigoriy-1854
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-grigoriy-1854
+  sib_mode: sameRing
+death:
+  year: 1916
+  date: '1916'

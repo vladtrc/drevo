@@ -1,0 +1,37 @@
+id: morozov-prokofiy-1880
+name:
+  full: Морозов Прокофий Алексеевич
+  short: Прокофий Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: morozov
+  generation: 5
+  relation: брат пра2деда Василия
+status: confirmed
+confidence: high
+birth:
+  year: 1880
+  date: '1880'
+  calendar: julian
+  precision: year
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  father: morozov-alexey-1852
+  mother: morozova-stefanida-1856
+  siblings:
+  - morozov-vasiliy-1884
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: morozov-vasiliy-1884
+  sib_mode: sameRing
+death:
+  year: 1933
+  date: '1933'

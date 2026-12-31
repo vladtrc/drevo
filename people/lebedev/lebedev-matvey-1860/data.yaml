@@ -1,0 +1,38 @@
+id: lebedev-matvey-1860
+name:
+  full: Лебедев Матвей Кириллович
+  short: Матвей Лебедев
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 6
+  relation: пра3дед (Лебедевы)
+status: confirmed
+confidence: high
+birth:
+  year: 1860
+  date: ~1860
+  calendar: julian
+  precision: circa
+  place: г. Самара
+  lat: 53.195
+  lon: 50.1
+relations:
+  children:
+  - lebedev-ilya-1891
+  spouses:
+  - lebedeva-lukerya-1863
+  father: lebedev-kirill-1828
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1931
+  date: '1931'
+occupation: бурлак, затем лодочник

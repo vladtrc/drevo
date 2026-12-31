@@ -1,0 +1,37 @@
+id: sokolov-nazar-1790
+name:
+  full: Соколов Назар (кандидат, VII ревизия)
+  short: Назар Соколов?
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 8
+  relation: кандидат в пра5деды
+status: candidate
+confidence: low
+birth:
+  year: 1790
+  date: ~1790
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - id: sokolov-efim-1822
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  - voronezh
+  tree_dashed: true
+death:
+  year: 1854
+  date: '1854'
+notes: 'Пример карточки-кандидата (пунктирный узел): требуется проверка по ревизской сказке 1834 г.'

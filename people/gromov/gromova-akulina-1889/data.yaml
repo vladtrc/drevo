@@ -1,0 +1,38 @@
+id: gromova-akulina-1889
+name:
+  full: Громова Акулина Петровна
+  short: Акулина Громова
+  surname: Громова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 5
+  relation: пра2бабушка (линия Громовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1889
+  date: '1889'
+  calendar: julian
+  precision: year
+  place: г. Тамбов
+  lat: 52.721
+  lon: 41.452
+relations:
+  children:
+  - gromova-ekaterina-1916
+  - gromov-mikhail-1912
+  spouses:
+  - gromov-semen-1885
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1964
+  date: '1964'

@@ -1,0 +1,37 @@
+id: gromov-savva-1824
+name:
+  full: Громов Савва (гипотеза, 1850 г.)
+  short: Савва Громов?
+  surname: Громов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 7
+  relation: гипотеза в пра4деды (Громовы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1824
+  date: ~1824
+  calendar: julian
+  precision: circa
+  place: с. Усмань, Тамбовская губ.
+  lat: 52.049
+  lon: 39.736
+death:
+  year: 1888
+  date: '1888'
+relations:
+  children:
+  - id: gromov-timofey-1856
+    status: hypothesis
+notes: Гипотеза по IX ревизии Усманского уезда.
+site:
+  groups:
+  - all
+  - candidates
+  - voronezh
+  tree_dashed: true

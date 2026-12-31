@@ -1,0 +1,40 @@
+id: belova-pelageya-1915
+name:
+  full: Морозова (Белова) Пелагея Ильинична
+  short: Пелагея Белова
+  surname: Морозова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 4
+  relation: пра1бабушка (ветвь Морозовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1915
+  date: '1915'
+  calendar: julian
+  precision: year
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+relations:
+  children:
+  - morozova-anna-1942
+  - morozov-nikolay-1939
+  spouses:
+  - morozov-fedor-1912
+  father: belov-ilya-1886
+  mother: belova-evdokiya-1890
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1994
+  date: '1994'
+occupation: кружевница, колхозница

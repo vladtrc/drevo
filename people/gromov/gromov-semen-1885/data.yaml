@@ -1,0 +1,40 @@
+id: gromov-semen-1885
+name:
+  full: Громов Семён Тимофеевич
+  short: Семён Громов
+  surname: Громов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 5
+  relation: пра2дед (линия Громовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1885
+  date: '1885'
+  calendar: julian
+  precision: year
+  place: с. Усмань, Тамбовская губ.
+  lat: 52.049
+  lon: 39.736
+relations:
+  children:
+  - gromova-ekaterina-1916
+  - gromov-mikhail-1912
+  spouses:
+  - gromova-akulina-1889
+  father: gromov-timofey-1856
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1948
+  date: '1948'
+occupation: кузнец

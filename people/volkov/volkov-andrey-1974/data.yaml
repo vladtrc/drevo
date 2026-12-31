@@ -1,0 +1,35 @@
+id: volkov-andrey-1974
+name:
+  full: Волков Андрей Николаевич
+  short: Андрей Волков
+  surname: Волков
+sex: M
+living: living
+privacy: restricted
+bloodline:
+  scope: blood_sibling
+  branch: volkov
+  generation: 2
+  relation: дядя (брат матери)
+status: confirmed
+confidence: high
+birth:
+  year: 1974
+  date: '1974'
+  calendar: gregorian
+  precision: year
+  place: г. Екатеринбург
+  lat: 56.838
+  lon: 60.597
+relations:
+  father: volkov-nikolay-1944
+  mother: lebedeva-mariya-1946
+  siblings:
+  - volkova-elena-1970
+site:
+  groups:
+  - all
+  - confirmed
+  - ural
+  tree_parent: volkova-elena-1970
+  sib_mode: sameRing

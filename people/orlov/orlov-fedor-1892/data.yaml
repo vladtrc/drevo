@@ -1,0 +1,39 @@
+id: orlov-fedor-1892
+name:
+  full: Орлов Фёдор Гаврилович
+  short: Фёдор Орлов
+  surname: Орлов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 5
+  relation: пра2дед (линия Орловых)
+status: confirmed
+confidence: high
+birth:
+  year: 1892
+  date: '1892'
+  calendar: julian
+  precision: year
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+relations:
+  children:
+  - orlova-tatyana-1921
+  - orlova-vera-1925
+  spouses:
+  - orlova-agrafena-1895
+  father: orlov-gavriil-1861
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1962
+  date: '1962'
+occupation: мещанин, приказчик

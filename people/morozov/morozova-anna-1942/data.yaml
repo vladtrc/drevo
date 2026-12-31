@@ -1,0 +1,42 @@
+id: morozova-anna-1942
+name:
+  full: Соколова (Морозова) Анна Фёдоровна
+  short: Анна Морозова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 3
+  relation: бабушка по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1942
+  date: '1942'
+  calendar: gregorian
+  precision: year
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - sokolov-dmitriy-1968
+  - sokolova-olga-1965
+  spouses:
+  - sokolov-sergey-1940
+  father: morozov-fedor-1912
+  mother: belova-pelageya-1915
+  siblings:
+  - morozov-nikolay-1939
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 2021
+  date: '2021'
+occupation: учитель русского языка

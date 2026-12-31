@@ -1,0 +1,38 @@
+id: morozova-domna-1887
+name:
+  full: Морозова Домна Алексеевна
+  short: Домна Морозова
+  surname: Морозова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 5
+  relation: пра2бабушка (ветвь Морозовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1887
+  date: '1887'
+  calendar: julian
+  precision: year
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozov-fedor-1912
+  - morozov-stepan-1909
+  - morozova-klavdiya-1916
+  spouses:
+  - morozov-vasiliy-1884
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1955
+  date: '1955'

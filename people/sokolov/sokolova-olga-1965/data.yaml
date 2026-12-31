@@ -1,0 +1,37 @@
+id: sokolova-olga-1965
+name:
+  full: Соколова Ольга Сергеевна
+  short: Ольга Соколова
+  surname: Соколова
+sex: F
+living: living
+privacy: restricted
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 2
+  relation: тётя (сестра отца)
+status: confirmed
+confidence: high
+birth:
+  year: 1965
+  date: '1965'
+  calendar: gregorian
+  precision: year
+  place: г. Воронеж
+  lat: 51.672
+  lon: 39.184
+relations:
+  father: sokolov-sergey-1940
+  mother: morozova-anna-1942
+  siblings:
+  - sokolov-dmitriy-1968
+  spouses:
+  - smirnov-igor-1966
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-dmitriy-1968
+  sib_mode: sameRing

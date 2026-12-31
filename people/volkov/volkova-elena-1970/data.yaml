@@ -1,0 +1,41 @@
+id: volkova-elena-1970
+name:
+  full: Соколова (Волкова) Елена Николаевна
+  short: Елена Волкова
+  surname: Соколова
+sex: F
+living: living
+privacy: restricted
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 2
+  relation: мать
+status: confirmed
+confidence: high
+birth:
+  year: 1970
+  date: '1970'
+  calendar: gregorian
+  precision: year
+  place: г. Нижний Тагил
+  lat: 57.919
+  lon: 59.965
+relations:
+  children:
+  - sokolov-alexey-1996
+  - sokolova-darya-1999
+  - sokolov-maxim-2002
+  spouses:
+  - sokolov-dmitriy-1968
+  father: volkov-nikolay-1944
+  mother: lebedeva-mariya-1946
+  siblings:
+  - volkov-andrey-1974
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+occupation: врач-терапевт

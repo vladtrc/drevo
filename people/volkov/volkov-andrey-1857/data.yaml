@@ -1,0 +1,40 @@
+id: volkov-andrey-1857
+name:
+  full: Волков Андрей Ермолаевич
+  short: Андрей Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 6
+  relation: пра3дед (Волковы)
+status: confirmed
+confidence: high
+birth:
+  year: 1857
+  date: ~1857
+  calendar: julian
+  precision: circa
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - volkov-semen-1889
+  - volkov-ignat-1885
+  spouses:
+  - volkova-matrena-1860
+  father: volkov-ermolay-1825
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1926
+  date: '1926'
+occupation: горнозаводской мастеровой

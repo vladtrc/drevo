@@ -1,0 +1,64 @@
+id: sokolov-ivan-1914
+name:
+  full: Соколов Иван Павлович
+  short: Иван Соколов
+  surname: Соколов
+  as_written:
+  - Іоаннъ Павловъ Соколовъ
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 4
+  relation: пра1дед по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1914
+  date: 03.02.1914 ст. ст.
+  calendar: julian
+  precision: exact
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-sergey-1940
+  - sokolov-viktor-1938
+  - sokolova-galina-1946
+  spouses:
+  - gromova-ekaterina-1916
+  father: sokolov-pavel-1886
+  mother: titova-marfa-1888
+  siblings:
+  - sokolov-alexei-1910
+  - sokolova-praskovya-1918
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ww2
+  - voronezh
+death:
+  year: 1988
+  date: '1988'
+occupation: агроном, участник ВОВ
+notes: 'Пример дореволюционной даты по старому стилю (calendar: julian) и архивного документа с защитой ToS при
+  --public сборке.'
+docs:
+- id: A-0001
+  title: Наградной лист (демо-скан, ограничен для рехостинга)
+  type: military
+  date: '1944'
+  file: docs/demo_archive_extract_1944.png
+  archive_ref: ЦАМО (демо), Ф. 33, Оп. 686044, Д. 101
+  url: https://pamyat-naroda.ru/
+  sha256: 9450e7d18a1519dd7cec21d99d40a17568ac3c8eaa7c0d817338ea4538236f94
+  summary: 'Демонстрационный архивный скан с redistributable: false. В локальном сайте виден, в --public заменяется
+    на шифр и ссылку.'
+  gallery: true
+  gallery_category: archive
+  redistributable: false

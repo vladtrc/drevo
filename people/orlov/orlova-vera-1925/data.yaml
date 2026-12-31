@@ -1,0 +1,37 @@
+id: orlova-vera-1925
+name:
+  full: Орлова Вера Фёдоровна
+  short: Вера Орлова
+  surname: Орлова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: lebedev
+  generation: 4
+  relation: сестра пра1бабушки Татьяны
+status: confirmed
+confidence: high
+birth:
+  year: 1925
+  date: '1925'
+  calendar: gregorian
+  precision: year
+  place: г. Саратов
+  lat: 51.533
+  lon: 46.034
+relations:
+  father: orlov-fedor-1892
+  mother: orlova-agrafena-1895
+  siblings:
+  - orlova-tatyana-1921
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: orlova-tatyana-1921
+  sib_mode: sameRing
+death:
+  year: 2009
+  date: '2009'

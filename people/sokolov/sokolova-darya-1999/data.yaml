@@ -1,0 +1,36 @@
+id: sokolova-darya-1999
+name:
+  full: Соколова Дарья Дмитриевна
+  short: Дарья Соколова
+  surname: Соколова
+sex: F
+living: living
+privacy: restricted
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 1
+  relation: сестра
+status: confirmed
+confidence: high
+birth:
+  year: 1999
+  date: '1999'
+  calendar: gregorian
+  precision: year
+  place: г. Воронеж
+  lat: 51.672
+  lon: 39.184
+relations:
+  father: sokolov-dmitriy-1968
+  mother: volkova-elena-1970
+  siblings:
+  - sokolov-alexey-1996
+  - sokolov-maxim-2002
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-alexey-1996
+  sib_mode: sameRing

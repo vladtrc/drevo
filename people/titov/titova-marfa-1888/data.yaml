@@ -1,0 +1,43 @@
+id: titova-marfa-1888
+name:
+  full: Соколова (Титова) Марфа Кузьминична
+  short: Марфа Титова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 5
+  relation: пра2бабушка по отцу
+status: candidate
+confidence: low
+birth:
+  year: 1888
+  date: ~1888
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-ivan-1914
+  - sokolov-alexei-1910
+  - sokolova-praskovya-1918
+  spouses:
+  - sokolov-pavel-1886
+  father:
+    id: titov-kuzma-1858
+    status: hypothesis
+site:
+  groups:
+  - all
+  - voronezh
+  - candidates
+  tree_dashed: true
+death:
+  year: 1960
+  date: '1960'
+notes: Девичья фамилия указана по семейному преданию; ждём запись о браке ~1908 г.

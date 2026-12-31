@@ -1,0 +1,44 @@
+id: morozov-fedor-1912
+name:
+  full: Морозов Фёдор Васильевич
+  short: Фёдор Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 4
+  relation: пра1дед (ветвь Морозовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1912
+  date: '1912'
+  calendar: julian
+  precision: year
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozova-anna-1942
+  - morozov-nikolay-1939
+  spouses:
+  - belova-pelageya-1915
+  father: morozov-vasiliy-1884
+  mother: morozova-domna-1887
+  siblings:
+  - morozov-stepan-1909
+  - morozova-klavdiya-1916
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ww2
+death:
+  year: 1943
+  date: '1943'
+occupation: плотник, красноармеец (ВОВ)

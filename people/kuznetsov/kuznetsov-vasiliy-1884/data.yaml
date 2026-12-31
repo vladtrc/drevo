@@ -1,0 +1,34 @@
+id: kuznetsov-vasiliy-1884
+name:
+  full: Кузнецов Василий Никитич
+  short: Василий Кузнецов
+  surname: Кузнецов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: godparent
+  branch: sokolov
+  relation: крёстный И. П. Соколова (1914)
+status: confirmed
+confidence: high
+birth:
+  year: 1884
+  date: '1884'
+  calendar: julian
+  precision: year
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations: {}
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-ivan-1914
+  island: godparents
+death:
+  year: 1951
+  date: '1951'
+notes: Восприемник при крещении Ивана Соколова в 1914 г. Пример фиксации FAN-клуба.

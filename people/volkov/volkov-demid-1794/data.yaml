@@ -1,0 +1,37 @@
+id: volkov-demid-1794
+name:
+  full: Волков Демид (кандидат, ГАПК)
+  short: Демид Волков?
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: volkov
+  generation: 8
+  relation: кандидат в пра5деды
+status: candidate
+confidence: low
+birth:
+  year: 1794
+  date: ~1794
+  calendar: julian
+  precision: circa
+  place: г. Пермь
+  lat: 58.01
+  lon: 56.25
+relations:
+  children:
+  - id: volkov-ermolay-1825
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  - ural
+  tree_dashed: true
+death:
+  year: 1858
+  date: '1858'
+notes: Кандидат по ревизии мастеровых 1834 г. (ГАПК).

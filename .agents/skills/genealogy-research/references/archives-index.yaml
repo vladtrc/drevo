@@ -1,0 +1,316 @@
+# Машиночитаемый путеводитель по открытым генеалогическим архивам и базовым фондам
+# Составлен вручную по официальным открытым справочникам архивов (фактические реквизиты и ссылки).
+# Перед обращением к любому порталу соблюдай archive-etiquette-and-tos.md.
+
+schema_version: "1.0"
+note: >
+  Путеводитель содержит только фактические реквизиты государственных архивов,
+  официальные ссылки и типовые группы документов. Не содержит копий чужих баз данных,
+  персональных данных живых людей и защищённых сканов.
+
+archives:
+  # --- Федеральные и общедоступные базы ---
+  - id: tsamo-pamyat-naroda
+    name: Память Народа / ОБД Мемориал / Подвиг Народа (ЦАМО РФ)
+    country: RU
+    region: Федеральный (СССР, 1941–1945)
+    url: https://pamyat-naroda.ru/
+    access: free_online
+    holdings:
+      - type: military_ww2
+        years: "1941–1945"
+        description: Наградные листы, донесения о потерях, ВПП, госпитали, картотека пленных, юбилейная картотека 1985 г.
+    tos_notes: Точечный поиск по ФИО/году/месту призыва. Не выкачивать массово. За УПК офицеров и личными делами — письменный запрос в ЦАМО (Подольск).
+
+  - id: rgvia-gwar
+    name: Памяти героев Великой войны 1914–1918 (РГВИА)
+    country: RU
+    region: Российская империя (1914–1918)
+    url: https://gwar.mil.ru/
+    access: free_online
+    holdings:
+      - type: military_ww1
+        years: "1914–1918"
+        description: Картотека потерь, госпитальные карточки, награждения, списки военнопленных ПМВ.
+    tos_notes: Точечный поиск; карточки часто содержат уезд, волость, деревню и семейное положение.
+
+  - id: openlist
+    name: Открытый список (OpenList)
+    country: RU
+    region: СССР (политические репрессии)
+    url: https://ru.openlist.wiki/
+    access: free_online
+    holdings:
+      - type: repressions
+        years: "1917–1991"
+        description: Сводный справочник репрессированных, раскулаченных и спецпоселенцев с указанием архивных источников.
+    tos_notes: Вторичный индекс — используй для выхода на конкретный архив ИЦ МВД / ФСБ / региональный госархив.
+
+  - id: arolsen
+    name: Arolsen Archives
+    country: DE
+    region: Европа (Вторая мировая война, DP)
+    url: https://collections.arolsen-archives.org/
+    access: free_online
+    holdings:
+      - type: military_ww2_displaced
+        years: "1939–1950"
+        description: Картотеки остарбайтеров, узников концлагерей, военнопленных и перемещённых лиц (DP).
+    tos_notes: Ищи латиницей в немецкой и польской транслитерации. Указывай ссылку на документ.
+
+  - id: yandex-archive
+    name: Поиск по архивам (Яндекс Архив)
+    country: RU
+    region: Регионы РФ (Москва, СПб, Урал, Поволжье, Кубань, Сибирь и др.)
+    url: https://yandex.ru/archive
+    access: free_online
+    holdings:
+      - type: ocr_metrics_censuses_press
+        years: "1780–1930"
+        description: Полнотекстовый OCR по метрическим книгам, ревизиям, переписи 1897 г. и дореволюционным газетам.
+    tos_notes: Вторичный OCR-индекс; всегда перепроверяй глазами по скану. Соблюдай ToS сервиса, сканы не рехостить в паблик.
+
+  - id: familio
+    name: Familio (справочник населённых пунктов и приходов)
+    country: RU
+    region: Российская империя / СССР
+    url: https://familio.org/
+    access: freemium_online
+    holdings:
+      - type: historical_gazetteer
+        years: "1700–2026"
+        description: Привязка исторических сёл и деревень к уездам, волостям, приходам и современным архивам.
+    tos_notes: Использовать точечно как географический справочник. Не скрапить каталог и пользовательские базы.
+
+  - id: familysearch
+    name: FamilySearch (каталог и микрофильмы DGS)
+    country: INTL
+    region: Мир (в т.ч. РФ, Украина, Польша, Беларусь, Прибалтика, Закавказье)
+    url: https://www.familysearch.org/search/catalog
+    access: registration_required
+    holdings:
+      - type: metric_books_revisions
+        years: "1700–1925"
+        description: Микрофильмы и оцифрованные метрические книги, ревизские сказки, исповедные росписи.
+    tos_notes: Требуется бесплатная регистрация; часть плёнок ограничена условиями договоров с архивами. Сканы строго redistributable=false, не обходить ограничения.
+
+  - id: rgia
+    name: РГИА — Российский государственный исторический архив (Санкт-Петербург)
+    country: RU
+    region: Санкт-Петербург / Российская империя
+    url: https://fgurgia.ru/
+    access: catalog_and_request
+    holdings:
+      - type: land_bank
+        funds: ["Ф. 592 (Крестьянский поземельный банк)"]
+        years: "1883–1917"
+        description: Дела о покупке земли крестьянскими товариществами, посемейные списки, купчие и планы.
+      - type: nobility_officials_synod
+        funds: ["Ф. 1343 (Департамент Герольдии)", "Ф. 796 (Канцелярия Синода)"]
+        years: "1721–1917"
+        description: Дела о дворянстве, послужные списки чиновников, духовенство, ж/д служащие.
+    tos_notes: Описи доступны онлайн; копии дел заказываются официально по прейскуранту архива.
+
+  - id: rgada
+    name: РГАДА — Российский государственный архив древних актов (Москва)
+    country: RU
+    region: Москва / Российская империя до конца XVIII в.
+    url: http://rgada.info/
+    access: catalog_and_request
+    holdings:
+      - type: revisions_early
+        funds: ["Ф. 350 (Ландратские книги и I–III ревизии)", "Ф. 1209 (Поместный приказ)"]
+        years: "1600–1764"
+        description: Писцовые и переписные книги XVII века, сказки I–III ревизий (1719, 1744, 1762).
+    tos_notes: Описи доступны на сайте; дела запрашиваются в читальный зал или по официальному запросу.
+
+  # --- Ключевые региональные архивы РФ ---
+  - id: cgamos
+    name: ЦГА Москвы — сервис «Моя семья»
+    country: RU
+    region: Москва и Московская область
+    historical_governorates: ["Московская губерния"]
+    url: https://cgamos.ru/
+    access: free_online
+    holdings:
+      - type: metric_books_revisions
+        years: "1722–1918"
+        description: Метрические книги, исповедные ведомости, ревизские сказки Москвы и уездов.
+    tos_notes: Точечный просмотр; сканы только для личного изучения (redistributable=false).
+
+  - id: spbarchives
+    name: Архивы Санкт-Петербурга (ЦГИА СПб, ЦГА СПб)
+    country: RU
+    region: Санкт-Петербург и Ленинградская область
+    historical_governorates: ["Санкт-Петербургская губерния"]
+    url: https://spbarchives.ru/
+    access: paid_ais
+    holdings:
+      - type: metric_books_personal_files
+        funds: ["Ф. 19 (Петроградская духовная консистория)"]
+        years: "1722–1918"
+        description: Метрические книги, личные дела студентов и служащих, домовые книги.
+    tos_notes: Платный удалённый доступ к сканам по подписке; рехостинг сканов запрещён.
+
+  - id: gapk
+    name: ГАПК — Государственный архив Пермского края («Поколения Пермского края»)
+    country: RU
+    region: Пермский край
+    historical_governorates: ["Пермская губерния"]
+    url: https://pokolenia.permkrai.ru/
+    access: free_online
+    holdings:
+      - type: metric_books_revisions_1897
+        years: "1740–1925"
+        description: Метрические книги, ревизские сказки, выжившие листы переписи 1897 г.
+    tos_notes: Один из самых открытых региональных порталов; береги сервер — один запрос за раз.
+
+  - id: gaso
+    name: ГАСО — Государственный архив Свердловской области
+    country: RU
+    region: Свердловская область
+    historical_governorates: ["Пермская губерния (Екатеринбургский, Верхотурский, Ирбитский, Камышловский, Шадринский уезды)"]
+    url: https://gaso-ural.ru/
+    access: free_and_request
+    holdings:
+      - type: metric_books_revisions
+        funds: ["Ф. 6 (Екатеринбургская духовная консистория)"]
+        years: "1780–1920"
+        description: Метрические книги (часть доступна на metrika.gaso-ural.ru и в Яндекс Архиве), ревизии, фонды заводов.
+    tos_notes: Проверяй наличие дела в открытом доступе перед отправкой платного запроса.
+
+  - id: gart
+    name: ГА РТ — Государственный архив Республики Татарстан (ЕАИС РТ)
+    country: RU
+    region: Республика Татарстан
+    historical_governorates: ["Казанская губерния"]
+    url: https://ga.tatarstan.ru/
+    access: paid_ais
+    holdings:
+      - type: metric_books_revisions
+        funds: ["Ф. 4 (Казанская духовная консистория)", "Ф. 3 (Казанская казённая палата)"]
+        years: "1780–1920"
+        description: Метрические книги православные/мусульманские, ревизии, фильтрационные дела.
+    tos_notes: Доступ через ЕАИС РТ (регистрация/оплата) или официальный запрос.
+
+  - id: gakk
+    name: ГАКК — Государственный архив Краснодарского края
+    country: RU
+    region: Краснодарский край
+    historical_governorates: ["Кубанская область", "Черноморская губерния"]
+    url: https://kubgosarhiv.ru/
+    access: catalog_and_request
+    holdings:
+      - type: metric_books_cossack_lists
+        funds: ["Ф. 801 (Метрические книги)", "Ф. 252 (Войсковое правление)", "Ф. Р-234"]
+        years: "1794–1925"
+        description: Метрические книги станиц и городов Кубани, посемейные списки казаков и иногородних, с/х перепись 1920 г.
+    tos_notes: Часть дел проиндексирована в Яндекс Архиве и региональных описях; похозяйственные книги — в муниципальных архивах районов.
+
+  - id: gavo-voronezh
+    name: ГАВО — Государственный архив Воронежской области
+    country: RU
+    region: Воронежская область
+    historical_governorates: ["Воронежская губерния"]
+    url: https://arsvo.ru/
+    access: paid_ais
+    holdings:
+      - type: metric_books_revisions
+        funds: ["Ф. И-331 (Метрические книги)", "Ф. И-18 (Казённая палата — ревизии)"]
+        years: "1782–1918"
+        description: Ревизские сказки и метрические книги Воронежской губернии.
+    tos_notes: Проверяй АИС архива и сохранность фондов по конкретному уезду (часть фондов пострадала в ВОВ).
+
+  - id: gavo-vologda
+    name: ГАВО — Государственный архив Вологодской области
+    country: RU
+    region: Вологодская область
+    historical_governorates: ["Вологодская губерния"]
+    url: https://gosarchive.gov35.ru/
+    access: paid_ais
+    holdings:
+      - type: metric_books_revisions
+        funds: ["Ф. 496 (Вологодская духовная консистория)", "Ф. 388 (Казённая палата)"]
+        years: "1722–1918"
+        description: Богатая сохранность МК, исповедных ведомостей и ревизских сказок Русского Севера.
+    tos_notes: Описи открыты; удалённый просмотр через АИС архива.
+
+  - id: gao-tyumen
+    name: ГАТО — Государственный архив в г. Тобольске и Тюменской области
+    country: RU
+    region: Тюменская область / Западная Сибирь
+    historical_governorates: ["Тобольская губерния"]
+    url: https://archiv.72to.ru/
+    access: free_online
+    holdings:
+      - type: census_1897_revisions_metrics
+        years: "1782–1920"
+        description: Одна из лучших сохранившихся коллекций переписи 1897 г. в России, ревизии и метрические книги.
+    tos_notes: Бесплатная регистрация в АИС; бережный режим запросов, сканы не рехостить.
+
+  # --- Украина, Польша, Беларусь, Прибалтика, Казахстан ---
+  - id: ua-archium
+    name: Межархивный портал Украины (Archium / ЦДІАК / областные ДА*О)
+    country: UA
+    region: Украина
+    historical_governorates: ["Киевская", "Подольская", "Волынская", "Херсонская", "Полтавская", "Харьковская", "Екатеринославская", "Черниговская губернии"]
+    url: https://archium.tsdea.archives.gov.ua/
+    access: free_online
+    holdings:
+      - type: metric_books_revisions_confessions
+        years: "1720–1925"
+        description: Единый каталог оцифрованных дел госархивов Украины + активная оцифровка на FamilySearch.
+    tos_notes: Учитывай, что часть дел доступна прямо на порталах ДА*О/ЦДІАК, часть — через FamilySearch DGS.
+
+  - id: pl-szukajwarchiwach
+    name: Szukaj w Archiwach (включая AGAD Варшава)
+    country: PL
+    region: Польша и земли бывшей Речи Посполитой (до 1795 г.)
+    historical_governorates: ["Речь Посполитая", "Царство Польское", "Галиция", "Правобережная Украина", "Западная Беларусь"]
+    url: https://www.szukajwarchiwach.gov.pl/
+    access: free_online
+    holdings:
+      - type: inventories_lustrations_metrics
+        funds: ["AGAD ASK Oddz. XLVI (инвентари и люстрации староств)"]
+        years: "1550–1920"
+        description: Инвентари дворов, люстрации, метрические книги и актовые книги.
+    tos_notes: Полностью открытый государственный портал. Указывай польский архивный шифр (sygnatura) и прямую ссылку.
+
+  - id: by-archives
+    name: Портал «Архивы Беларуси» (НИАБ Минск/Гродно, НАРБ)
+    country: BY
+    region: Беларусь
+    historical_governorates: ["Минская", "Гродненская", "Могилёвская", "Витебская", "Виленская губернии"]
+    url: https://archives.gov.by/
+    access: catalog_and_request
+    holdings:
+      - type: metric_books_revisions_nobility
+        years: "1600–1920"
+        description: Метрические книги, ревизские сказки, дела о дворянстве, партизанские фонды (НАРБ).
+    tos_notes: Путеводители и описи онлайн; сканы заказываются по запросу или ищутся в открытых проектах/FamilySearch.
+
+  - id: lv-raduraksti
+    name: Raduraksti (Латвийский государственный исторический архив)
+    country: LV
+    region: Латвия
+    historical_governorates: ["Лифляндская", "Курляндская", "Витебская (Латгалия) губернии"]
+    url: https://raduraksti.arhivi.lv/
+    access: free_online
+    holdings:
+      - type: metric_books_revisions_1897
+        years: "1700–1918"
+        description: Метрические книги разных конфессий, ревизии душ, перепись 1897 г.
+    tos_notes: Бесплатная регистрация; сканы для личного изучения.
+
+  - id: kz-regional
+    name: Региональные государственные архивы Казахстана (ЦГА РК, ГАКО и др.)
+    country: KZ
+    region: Казахстан
+    historical_governorates: ["Тургайская", "Акмолинская", "Семипалатинская", "Уральская области"]
+    url: https://e-archive.kz/
+    access: catalog_and_request
+    holdings:
+      - type: settlers_metrics_household
+        years: "1870–1990"
+        description: Списки переселенцев конца XIX — начала XX в., метрические книги, похозяйственные книги и фонды спецпоселений.
+    tos_notes: Для дореволюционных переселенцев проверяй также фонды переселенческих управлений и Омский архив (ИАОО).

@@ -1,0 +1,36 @@
+id: orlov-platon-1830
+name:
+  full: Орлов Платон (гипотеза, Сызрань)
+  short: Платон Орлов?
+  surname: Орлов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: lebedev
+  generation: 7
+  relation: гипотеза в пра4деды (Орловы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1830
+  date: ~1830
+  calendar: julian
+  precision: circa
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+death:
+  year: 1894
+  date: '1894'
+relations:
+  children:
+  - id: orlov-gavriil-1861
+    status: hypothesis
+notes: Гипотеза по посемейным спискам мещан г. Сызрани.
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true

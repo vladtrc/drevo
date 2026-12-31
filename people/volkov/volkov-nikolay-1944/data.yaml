@@ -1,0 +1,44 @@
+id: volkov-nikolay-1944
+name:
+  full: Волков Николай Петрович
+  short: Николай Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 3
+  relation: дед по матери
+status: confirmed
+confidence: high
+birth:
+  year: 1944
+  date: '1944'
+  calendar: gregorian
+  precision: year
+  place: г. Нижний Тагил
+  lat: 57.919
+  lon: 59.965
+relations:
+  children:
+  - volkova-elena-1970
+  - volkov-andrey-1974
+  spouses:
+  - lebedeva-mariya-1946
+  father: volkov-petr-1918
+  mother: karpova-nadezhda-1919
+  siblings:
+  - volkova-valentina-1941
+  - volkov-vladimir-1949
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 2019
+  date: '2019'
+occupation: мастер литейного цеха

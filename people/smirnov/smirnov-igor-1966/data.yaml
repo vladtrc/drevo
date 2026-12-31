@@ -1,0 +1,32 @@
+id: smirnov-igor-1966
+name:
+  full: Смирнов Игорь Павлович
+  short: Игорь Смирнов
+  surname: Смирнов
+sex: M
+living: living
+privacy: restricted
+bloodline:
+  scope: inlaw
+  branch: sokolov
+  relation: муж тёти Ольги Соколовой
+status: confirmed
+confidence: high
+birth:
+  year: 1966
+  date: '1966'
+  calendar: gregorian
+  precision: year
+  place: г. Воронеж
+  lat: 51.672
+  lon: 39.184
+relations:
+  spouses:
+  - sokolova-olga-1965
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolova-olga-1965
+  island: inlaws

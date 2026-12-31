@@ -1,0 +1,39 @@
+id: volkov-vladimir-1949
+name:
+  full: Волков Владимир Петрович
+  short: Владимир Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: volkov
+  generation: 3
+  relation: брат деда Николая
+status: confirmed
+confidence: high
+birth:
+  year: 1949
+  date: '1949'
+  calendar: gregorian
+  precision: year
+  place: г. Екатеринбург
+  lat: 56.838
+  lon: 60.597
+relations:
+  father: volkov-petr-1918
+  mother: karpova-nadezhda-1919
+  siblings:
+  - volkov-nikolay-1944
+  - volkova-valentina-1941
+site:
+  groups:
+  - all
+  - confirmed
+  - ural
+  tree_parent: volkov-nikolay-1944
+  sib_mode: sameRing
+death:
+  year: 2012
+  date: '2012'

@@ -1,0 +1,39 @@
+id: karpov-pavel-1917
+name:
+  full: Карпов Павел Егорович
+  short: Павел Карпов
+  surname: Карпов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: volkov
+  generation: 4
+  relation: брат пра1бабушки Надежды
+status: confirmed
+confidence: high
+birth:
+  year: 1917
+  date: '1917'
+  calendar: julian
+  precision: year
+  place: г. Екатеринбург
+  lat: 56.838
+  lon: 60.597
+relations:
+  father: karpov-egor-1890
+  mother: karpova-darya-1893
+  siblings:
+  - karpova-nadezhda-1919
+site:
+  groups:
+  - all
+  - confirmed
+  - ww2
+  - ural
+  tree_parent: karpova-nadezhda-1919
+  sib_mode: sameRing
+death:
+  year: 1982
+  date: '1982'

@@ -1,0 +1,40 @@
+id: lebedev-ilya-1891
+name:
+  full: Лебедев Илья Матвеевич
+  short: Илья Лебедев
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 5
+  relation: пра2дед (ветвь Лебедевых)
+status: confirmed
+confidence: high
+birth:
+  year: 1891
+  date: '1891'
+  calendar: julian
+  precision: year
+  place: г. Самара
+  lat: 53.195
+  lon: 50.1
+relations:
+  children:
+  - lebedev-andrey-1919
+  - lebedev-vasiliy-1922
+  spouses:
+  - lebedeva-varvara-1894
+  father: lebedev-matvey-1860
+  mother: lebedeva-lukerya-1863
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1958
+  date: '1958'
+occupation: машинист волжского парохода

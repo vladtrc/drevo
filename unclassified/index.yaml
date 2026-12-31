@@ -1,0 +1,13 @@
+docs:
+- id: U-0001
+  title: 'Зацепка: ревизия 1858 г. по с. Боброво (демо)'
+  file: demo_lead_bobrovo_1858.md
+  type: lead
+  date: '1858'
+  summary: Пример записи в песочнице unclassified/ до доказательства родства.
+  related_branches:
+  - sokolov
+  possible_people:
+  - sokolov-grigoriy-1842
+  gallery: false
+  status: unclassified

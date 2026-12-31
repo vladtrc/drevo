@@ -1,0 +1,39 @@
+id: morozov-alexey-1852
+name:
+  full: Морозов Алексей Никифорович
+  short: Алексей Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 6
+  relation: пра3дед (Морозовы)
+status: confirmed
+confidence: high
+birth:
+  year: 1852
+  date: ~1852
+  calendar: julian
+  precision: circa
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozov-vasiliy-1884
+  - morozov-prokofiy-1880
+  spouses:
+  - morozova-stefanida-1856
+  father: morozov-nikifor-1820
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1919
+  date: '1919'
+occupation: черносошный крестьянин

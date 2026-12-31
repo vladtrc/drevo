@@ -1,0 +1,38 @@
+id: belov-zakhar-1855
+name:
+  full: Белов Захар Кондратьевич
+  short: Захар Белов
+  surname: Белов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: morozov
+  generation: 6
+  relation: пра3дед (Беловы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1855
+  date: ~1855
+  calendar: julian
+  precision: circa
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+relations:
+  children:
+  - belov-ilya-1886
+  father:
+    id: belov-kondratiy-1822
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true
+death:
+  year: 1922
+  date: '1922'
+notes: Гипотеза по фамильному списку г. Тотьмы 1880-х гг. (нет скана МК).

@@ -1,0 +1,37 @@
+id: karpov-osip-1827
+name:
+  full: Карпов Осип (кандидат, Кунгур)
+  short: Осип Карпов?
+  surname: Карпов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: volkov
+  generation: 7
+  relation: кандидат в пра4деды (Карповы)
+status: candidate
+confidence: low
+birth:
+  year: 1827
+  date: ~1827
+  calendar: julian
+  precision: circa
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+death:
+  year: 1891
+  date: '1891'
+relations:
+  children:
+  - id: karpov-nikita-1859
+    status: hypothesis
+notes: Кандидат по фонду Кунгурской ратуши (ГАПК).
+site:
+  groups:
+  - all
+  - candidates
+  - ural
+  tree_dashed: true

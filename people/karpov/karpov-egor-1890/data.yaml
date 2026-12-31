@@ -1,0 +1,40 @@
+id: karpov-egor-1890
+name:
+  full: Карпов Егор Никитич
+  short: Егор Карпов
+  surname: Карпов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 5
+  relation: пра2дед (линия Карповых)
+status: confirmed
+confidence: high
+birth:
+  year: 1890
+  date: '1890'
+  calendar: julian
+  precision: year
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - karpova-nadezhda-1919
+  - karpov-pavel-1917
+  spouses:
+  - karpova-darya-1893
+  father: karpov-nikita-1859
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1953
+  date: '1953'
+occupation: кожевник

@@ -1,0 +1,40 @@
+id: sokolova-ulyana-1858
+name:
+  full: Соколова Ульяна Ивановна
+  short: Ульяна Соколова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 6
+  relation: пра3бабушка по отцу
+status: candidate
+confidence: low
+birth:
+  year: 1858
+  date: ~1858
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-pavel-1886
+  - sokolov-yakov-1882
+  - sokolova-avdotya-1890
+  spouses:
+  - sokolov-grigoriy-1854
+site:
+  groups:
+  - all
+  - voronezh
+  - candidates
+  tree_dashed: true
+death:
+  year: 1930
+  date: '1930'
+notes: Имя из записи о крещении 1886 г.; девичья фамилия не установлена.

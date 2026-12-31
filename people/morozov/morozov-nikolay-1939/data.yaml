@@ -1,0 +1,37 @@
+id: morozov-nikolay-1939
+name:
+  full: Морозов Николай Фёдорович
+  short: Николай Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: morozov
+  generation: 3
+  relation: брат бабушки Анны
+status: confirmed
+confidence: high
+birth:
+  year: 1939
+  date: '1939'
+  calendar: gregorian
+  precision: year
+  place: г. Вологда
+  lat: 59.224
+  lon: 39.884
+relations:
+  father: morozov-fedor-1912
+  mother: belova-pelageya-1915
+  siblings:
+  - morozova-anna-1942
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: morozova-anna-1942
+  sib_mode: sameRing
+death:
+  year: 1998
+  date: '1998'

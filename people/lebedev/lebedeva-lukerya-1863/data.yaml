@@ -1,0 +1,36 @@
+id: lebedeva-lukerya-1863
+name:
+  full: Лебедева Лукерья Егоровна
+  short: Лукерья Лебедева
+  surname: Лебедева
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 6
+  relation: пра3бабушка (Лебедевы)
+status: confirmed
+confidence: high
+birth:
+  year: 1863
+  date: ~1863
+  calendar: julian
+  precision: circa
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+relations:
+  children:
+  - lebedev-ilya-1891
+  spouses:
+  - lebedev-matvey-1860
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1936
+  date: '1936'

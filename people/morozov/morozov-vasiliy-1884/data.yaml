@@ -1,0 +1,58 @@
+id: morozov-vasiliy-1884
+name:
+  full: Морозов Василий Алексеевич
+  short: Василий Морозов
+  surname: Морозов
+  as_written:
+  - Василій Алексѣевъ Морозовъ
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 5
+  relation: пра2дед (ветвь Морозовых)
+status: confirmed
+confidence: high
+birth:
+  year: 1884
+  date: 18.01.1884 ст. ст.
+  calendar: julian
+  precision: exact
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozov-fedor-1912
+  - morozov-stepan-1909
+  - morozova-klavdiya-1916
+  spouses:
+  - morozova-domna-1887
+  father: morozov-alexey-1852
+  mother: morozova-stefanida-1856
+  siblings:
+  - morozov-prokofiy-1880
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1948
+  date: '1948'
+occupation: бондарь, крестьянин
+docs:
+- id: A-0002
+  title: Выписка из метрической книги 1884 г. (демо)
+  type: birth_cert
+  date: 18.01.1884 ст. ст.
+  file: docs/demo_metric_book_1884.png
+  archive_ref: ГАВО Вологда (демо), Ф. 496, Оп. 19, Д. 312
+  url: https://gosarchive.gov35.ru/
+  sha256: d881364f0c5670b9f3fa313d9cce68937898c8dfba538292f4f33f0b9e2bafc9
+  summary: 'Демо-выписка из МК о крещении В. А. Морозова (redistributable: false).'
+  gallery: true
+  gallery_category: archive
+  redistributable: false

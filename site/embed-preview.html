@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семейный архив</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --surface: #fcfbf8;
+    --header-bg: rgba(248,246,241,0.92);
+    --drawer-bg: rgba(252,251,248,0.97);
+    --disk: #f2efe7;
+    --disk-stroke: #e5e0d4;
+    --ring: #e2ddd0;
+    --ring-text: #9a9486;
+    --ink: #1d1c19;
+    --ink-soft: #3f3d38;
+    --muted: #767268;
+    --line: #e6e2d8;
+    --soft: #efece4;
+    --pill-active-bg: #1d1c19;
+    --pill-active-fg: #f8f6f1;
+    --tooltip-bg: rgba(25,24,21,0.95);
+    --tooltip-fg: #f8f6f1;
+    --tooltip-sub: #c8c3b8;
+    --accent: #385a8a;
+    --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    --serif: 'Georgia', 'Times New Roman', serif;
+  }
+  html[data-theme="dark"] {
+    --bg: #16171a;
+    --surface: #1c1e23;
+    --header-bg: rgba(22,23,26,0.92);
+    --drawer-bg: rgba(26,28,33,0.97);
+    --disk: #1b1d22;
+    --disk-stroke: #2a2d35;
+    --ring: #282b33;
+    --ring-text: #6d707a;
+    --ink: #ece9e1;
+    --ink-soft: #c9c5bc;
+    --muted: #8b8d96;
+    --line: #282a32;
+    --soft: #22242b;
+    --pill-active-bg: #ece9e1;
+    --pill-active-fg: #16171a;
+    --tooltip-bg: rgba(34,36,43,0.97);
+    --tooltip-fg: #f2efe8;
+    --tooltip-sub: #a6a9b2;
+    --accent: #6d97d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .22s ease, color .22s ease;
+  }
+
+  /* Top Bar — quiet editorial restraint */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px;
+    background: var(--header-bg); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; z-index: 40;
+  }
+  .brand {
+    font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .badge {
+    display: none; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 500; color: var(--ink);
+    background: var(--soft); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 9px; cursor: pointer;
+  }
+  .badge.show { display: inline-flex; }
+  nav { display: flex; align-items: center; gap: 20px; }
+  nav button {
+    background: none; border: none; font: inherit; font-size: 13.5px;
+    color: var(--muted); cursor: pointer; padding: 14px 2px; position: relative;
+    transition: color .18s;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.active { color: var(--ink); font-weight: 500; }
+  nav button.active::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 8px;
+    height: 1.5px; background: var(--ink);
+  }
+  #theme-toggle {
+    margin-left: 4px; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--soft);
+    font-size: 11.5px; color: var(--muted); line-height: 1.2;
+  }
+  #theme-toggle:hover { color: var(--ink); border-color: var(--muted); }
+
+  /* Main Stage */
+  #stage-wrap {
+    position: fixed; top: 52px; left: 0; right: 0; bottom: 44px;
+    overflow: hidden; background: var(--bg);
+  }
+  #map {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    transition: opacity .55s ease; z-index: 1;
+  }
+  #map.active { opacity: 1; pointer-events: auto; }
+  html[data-theme="dark"] #map canvas { filter: invert(0.92) hue-rotate(180deg) saturate(0.65) brightness(0.92); }
+  .maplibregl-ctrl-attrib { font-size: 10px !important; background: var(--header-bg) !important; color: var(--muted) !important; }
+
+  svg#stage {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 5; user-select: none;
+  }
+  svg#stage.pass-through { pointer-events: none; }
+  svg#stage.pass-through .interactive { pointer-events: auto; }
+
+  /* Family Hero Overlay */
+  #family-hero {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    text-align: center; max-width: 540px; z-index: 12;
+    pointer-events: none; transition: opacity .4s ease, transform .4s ease;
+  }
+  #family-hero.hidden { display: none; opacity: 0; }
+  #family-hero h1 {
+    font-family: var(--serif); font-weight: 400; font-size: 36px;
+    letter-spacing: -0.02em; line-height: 1.12; color: var(--ink);
+  }
+  #family-hero .sub { margin-top: 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #family-hero .bio { margin-top: 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.48; }
+  #family-hero .act { margin-top: 10px; pointer-events: auto; display: inline-flex; gap: 18px; }
+  #family-hero .act button {
+    background: none; border: none; border-bottom: 1px solid var(--muted);
+    font: inherit; font-size: 12.5px; color: var(--ink); cursor: pointer; padding-bottom: 1px;
+  }
+  #family-hero .act button:hover { border-color: var(--ink); }
+
+  /* Places Bottom Bar with Area Sparkline */
+  #places-bar {
+    position: absolute; left: 26px; right: 26px; bottom: 14px; z-index: 20;
+    display: flex; align-items: flex-end; gap: 20px;
+    pointer-events: none; transition: opacity .35s ease;
+  }
+  #places-bar.hidden { opacity: 0; }
+  .play-cluster {
+    pointer-events: auto; display: flex; align-items: center; gap: 11px;
+    background: var(--drawer-bg); border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 6px 13px 6px 6px; border-radius: 999px;
+  }
+  .play-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    background: var(--pill-active-bg); color: var(--pill-active-fg); font-size: 13px; cursor: pointer;
+    display: grid; place-items: center; transition: transform .15s;
+  }
+  .play-btn:hover { transform: scale(1.06); }
+  .play-text strong { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .play-text span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .spark-wrap {
+    pointer-events: auto; flex: 1; max-width: 680px;
+    background: var(--header-bg); backdrop-filter: blur(6px);
+    border: 1px solid var(--line);
+    padding: 6px 12px 4px; border-radius: 10px;
+  }
+  svg#sparkline { width: 100%; height: 48px; display: block; cursor: ew-resize; }
+
+  /* Records Full View */
+  #records-view {
+    position: fixed; top: 52px; left: 0; right: 0; bottom: 44px;
+    background: var(--bg); overflow-y: auto; z-index: 28; display: none;
+    padding: 28px 32px 60px;
+  }
+  #records-view.show { display: block; }
+  .rec-inner { max-width: 1180px; margin: 0 auto; }
+  .rec-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 22px;
+  }
+  .rec-top h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.015em; }
+  .rec-top p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted); font-size: 12.5px; cursor: pointer;
+  }
+  .pill.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: var(--pill-active-bg); }
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; }
+  .rec-card {
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    cursor: pointer; transition: transform .16s, box-shadow .16s; background: var(--surface);
+  }
+  .rec-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .rec-card img { width: 100%; height: 170px; object-fit: cover; background: var(--soft); display: block; }
+  .rec-body { padding: 11px 13px 13px; }
+  .rec-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .rec-title { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+  .rec-ref { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.38; }
+  .letters-sec { margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .letters-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 21px; margin-bottom: 14px; }
+  .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+  .letter-card {
+    border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; background: var(--surface);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .letter-card h4 { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .letter-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .letter-card a { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 500; }
+  .letter-card a:hover { text-decoration: underline; }
+
+  /* Right Slide-Over Drawers */
+  .drawer {
+    position: fixed; top: 52px; right: 0; bottom: 44px; width: 390px; max-width: 92vw;
+    background: var(--drawer-bg); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--line); z-index: 36;
+    transform: translateX(100%); transition: transform .28s cubic-bezier(.22,.61,.36,1);
+    display: flex; flex-direction: column;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.06);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 20px 22px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .drawer-head h3 { font-family: var(--serif); font-weight: 400; font-size: 23px; letter-spacing: -0.015em; line-height: 1.18; color: var(--ink); }
+  .drawer-head .dsub { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .drawer-close { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 6px 22px 26px; }
+  .grp-sec {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+    margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line);
+  }
+  .grp-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding: 8px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .grp-row:hover { background: var(--soft); }
+  .grp-row.active { background: var(--soft); outline: 1px solid var(--line); }
+  .grp-row .gt { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .grp-row .gs { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .grp-row .gc { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  #search-input {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink);
+    font: inherit; font-size: 13.5px; outline: none;
+  }
+  #search-input:focus { border-color: var(--ink); }
+  .s-hit { display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .s-hit:hover { background: var(--soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Person Inspector */
+  .pi-img { width: 100%; max-height: 195px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; cursor: pointer; }
+  .pi-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .pi-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
+  .pi-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pi-btns button {
+    padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .pi-btns button:hover { background: var(--soft); }
+  .pi-kv { margin-bottom: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+  .pi-kv b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 1px; }
+  .pi-rel { display: inline-block; margin: 2px 5px 2px 0; padding: 3px 8px; border-radius: 6px; background: var(--soft); color: var(--ink); font-size: 12px; cursor: pointer; }
+  .pi-rel:hover { filter: brightness(0.94); }
+  .pi-kin-card {
+    border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px;
+    background: var(--surface); margin-bottom: 13px;
+  }
+  .pi-kin-card .pk-head {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between;
+  }
+  .pi-kin-card .pk-sub {
+    font-size: 10px; font-weight: 600; color: var(--muted); margin: 7px 0 4px;
+  }
+  .pi-kin-card .pk-sub:first-of-type { margin-top: 2px; }
+  .pi-rel-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; margin: 3px 0; padding: 4.5px 8px; border-radius: 6px;
+    background: var(--soft); color: var(--ink); font-size: 11.8px; cursor: pointer;
+    border: 1px solid transparent; transition: border-color .14s;
+  }
+  .pi-rel-row:hover { border-color: var(--muted); }
+  .pi-rel-row.is-self { background: var(--pill-active-bg); color: var(--pill-active-fg); font-weight: 500; }
+  .pi-rel-row .pk-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pi-rel-row .pk-yr { font-size: 10.5px; opacity: 0.72; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .pi-rel-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .pi-art { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 7px; font-size: 11.5px; background: var(--surface); }
+  .pi-art img { width: 100%; height: 105px; object-fit: cover; border-radius: 5px; margin-top: 6px; cursor: pointer; }
+
+  /* Bottom Legend Bar */
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 44px; overflow: hidden;
+    background: var(--header-bg); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; z-index: 40; font-size: 12px; color: var(--muted);
+  }
+  .legend { display: flex; align-items: center; gap: 9px; flex-wrap: nowrap; white-space: nowrap; font-size: 11px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); transition: opacity .18s; }
+  .leg-item.dim { opacity: 0.3; }
+
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 70;
+    background: var(--tooltip-bg); color: var(--tooltip-fg); border-radius: 7px;
+    padding: 7px 10px; font-size: 12px; max-width: 260px; line-height: 1.38;
+    opacity: 0; transition: opacity .1s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+  }
+  #tooltip.show { opacity: 1; }
+  #tooltip .ts { color: var(--tooltip-sub); font-size: 11px; margin-top: 2px; }
+
+  #lightbox {
+    position: fixed; inset: 0; background: rgba(12,12,11,0.9); z-index: 95;
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+  }
+  #lightbox.show { display: flex; }
+  #lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 6px; }
+  #lightbox .lb-cap { color: #eceae4; font-size: 13px; margin-top: 12px; max-width: 780px; text-align: center; }
+  #lightbox .lb-close { position: absolute; top: 16px; right: 22px; background: none; border: none; color: #fff; font-size: 30px; cursor: pointer; }
+
+  /* Radial Tree Scope Switcher (compact top-right stack, never crowds the disk) */
+  #tree-mode-bar {
+    position: absolute; top: 14px; right: 18px;
+    z-index: 22; display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+    background: var(--header-bg); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    transition: opacity .25s ease;
+  }
+  #tree-mode-bar.hidden { display: none; }
+  #tree-mode-bar button {
+    background: none; border: none; font: inherit; font-size: 11.5px;
+    color: var(--muted); padding: 5px 11px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; text-align: left;
+    transition: background .16s, color .16s;
+  }
+  #tree-mode-bar button:hover { color: var(--ink); background: var(--soft); }
+  #tree-mode-bar button.active { background: var(--pill-active-bg); color: var(--pill-active-fg); font-weight: 500; }
+
+  .rim-label { cursor: pointer; transition: opacity .15s; }
+  .rim-label:hover { text-decoration: underline; }
+  .leader-line { transition: stroke-opacity .15s, stroke-width .15s; pointer-events: none; }
+
+  /* Floating tree zoom controls */
+  #tree-controls {
+    position: absolute; right: 18px; bottom: 14px; z-index: 22;
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--header-bg); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  #tree-controls.hidden { display: none; }
+  #tree-controls button {
+    background: none; border: none; font: inherit; font-size: 11.5px;
+    color: var(--muted); padding: 4px 9px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap; transition: background .16s, color .16s;
+    font-variant-numeric: tabular-nums;
+  }
+  #tree-controls button:hover { color: var(--ink); background: var(--soft); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="resetHome()">
+    <span id="brand-title">Семейный архив</span>
+    <span id="group-badge" class="badge" onclick="event.stopPropagation(); setGroup('all')"></span>
+  </div>
+  <nav>
+    <button id="tab-family" class="active" onclick="setView('family')">Семья</button>
+    <button id="tab-tree" onclick="setView('tree')">Древо</button>
+    <button id="tab-time" onclick="setView('time')">Время</button>
+    <button id="tab-places" onclick="setView('places')">Места</button>
+    <button id="tab-records" onclick="setView('records')">Документы</button>
+    <button id="tab-groups" onclick="toggleDrawer('groups')">Группы</button>
+    <button id="tab-search" onclick="toggleDrawer('search')">Поиск</button>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Переключить тему (Бумага / Графит)">Графит</button>
+  </nav>
+</header>
+
+<div id="stage-wrap">
+  <div id="map"></div>
+  <svg id="stage"></svg>
+
+  <div id="tree-mode-bar" class="hidden">
+    <button id="tm-direct" onclick="setTreeScope('direct')">Только прямые · 38</button>
+    <button id="tm-blood" class="active" onclick="setTreeScope('blood')">Кровный род · 81</button>
+    <button id="tm-all" onclick="setTreeScope('all')">+ Свойственники и крёстные · 84</button>
+  </div>
+
+  <div id="tree-controls" class="hidden">
+    <button onclick="zoomTreeBy(0.76)" title="Отдалить">−</button>
+    <button id="tc-zoom-reset" onclick="resetTreeZoom()" title="Сбросить масштаб">100%</button>
+    <button onclick="zoomTreeBy(1.32)" title="Приблизить">+</button>
+  </div>
+
+  <div id="family-hero">
+    <h1 id="hero-name">Семейный архив</h1>
+    <div class="sub" id="hero-sub"></div>
+    <div class="bio" id="hero-bio"></div>
+    <div class="act">
+      <button onclick="openPerson(state.focusId)">История и документы</button>
+      <button onclick="setGroup(state.group==='direct' ? 'all' : 'direct')" id="direct-toggle-btn">Показать только прямых предков</button>
+    </div>
+  </div>
+
+  <div id="places-bar" class="hidden">
+    <div class="play-cluster">
+      <button id="play-btn" class="play-btn" onclick="togglePlay()">▶</button>
+      <div class="play-text">
+        <strong>Воспроизвести годы</strong>
+        <span>с <span id="play-start-year">1800</span> по <b id="play-year">2026</b> г.</span>
+      </div>
+    </div>
+    <div class="spark-wrap">
+      <svg id="sparkline"></svg>
+    </div>
+  </div>
+</div>
+
+<div id="records-view">
+  <div class="rec-inner">
+    <div class="rec-top">
+      <div>
+        <h2>Архивные сканы, семейные документы и письма</h2>
+        <p>3 верифицированных изображений из архивных и семейных источников</p>
+      </div>
+      <div class="pills" id="rec-pills">
+        <button class="pill active" onclick="filterRecords('all', this)">Все (3)</button>
+        <button class="pill" onclick="filterRecords('archive', this)">Архивные сканы</button>
+        <button class="pill" onclick="filterRecords('family', this)">Семейные документы</button>
+        <button class="pill" onclick="filterRecords('portrait', this)">Портреты</button>
+      </div>
+    </div>
+    <div class="rec-grid" id="rec-grid"></div>
+    <div class="letters-sec">
+      <h3 id="files-heading">Файлы дела</h3>
+      <div class="letters-grid" id="letters-grid"></div>
+    </div>
+  </div>
+</div>
+
+<aside id="drawer-groups" class="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3>Группы</h3>
+      <div class="dsub">Выберите группу, чтобы видеть только этих людей и их линии к вам в любом режиме.</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawers()">&times;</button>
+  </div>
+  <div class="drawer-body" id="groups-body"></div>
+</aside>
+
+<aside id="drawer-search" class="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3>Поиск</h3>
+      <div class="dsub">Фамилия, имя, деревня, год или архивный шифр</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawers()">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <input id="search-input" type="search" placeholder="Поиск по ФИО, месту, году или архиву..." oninput="renderSearch(this.value)">
+    <div id="search-hits" style="margin-top:10px"></div>
+  </div>
+</aside>
+
+<aside id="drawer-person" class="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="pi-name">Персона</h3>
+      <div class="dsub" id="pi-sub"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawers()">&times;</button>
+  </div>
+  <div class="drawer-body" id="pi-body"></div>
+</aside>
+
+<footer>
+  <div class="legend" id="legend"></div>
+  <div id="footer-hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44%">Кликните имя или прокрутите</div>
+</footer>
+
+<div id="tooltip"></div>
+<div id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">&times;</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<script>
+const DATA = {"meta": {"title": "Древо семьи Соколовых (демо)", "subtitle": "Вымышленный пример родословной · 8 поколений (1786–2026)", "bio": "Воронежский край, Русский Север, Урал и Поволжье — демонстрационный архив из 84 персон (подтверждённые линии + архивные гипотезы), который легко очистить под свой род командой make init.", "proband": "sokolov-alexey-1996", "probandName": "Алексей Соколов", "searchPlaceholder": "Соколов, Вологда, 1898, ГАВО...", "minYear": 1786, "maxYear": 2026, "maxGen": 8, "publicMode": false}, "branches": {"sokolov": {"name": "Соколовы", "sub": "Воронеж · с. Боброво", "color": "#385a8a"}, "morozov": {"name": "Морозовы", "sub": "Вологодчина · д. Борки", "color": "#b87429"}, "volkov": {"name": "Волковы", "sub": "Урал · Нижний Тагил", "color": "#3c7250"}, "lebedev": {"name": "Лебедевы", "sub": "Поволжье · Самара", "color": "#7a496b"}}, "groups": [{"section": null, "id": "all", "title": "Все персоны архива", "sub": "Полный архив: кровный род (81) + свойственники и крёстные (3)"}, {"section": "Фокус по роду", "id": "direct", "title": "Только прямые предки", "sub": "38 прямых предков по всем линиям"}, {"section": "Фокус по роду", "id": "confirmed", "title": "Подтверждённые персоны", "sub": "Прямые предки, братья/сёстры и проверенные акты"}, {"section": "Фокус по роду", "id": "candidates", "title": "Архивные кандидаты и гипотезы", "sub": "Зацепки, требующие подтверждения первичным документом"}, {"section": "Эпохи и события", "id": "ww2", "title": "Великая Отечественная война (1941–1945)", "sub": "Участники войны и труженики тыла"}, {"section": "Родовые гнёзда", "id": "voronezh", "title": "Воронежский край · с. Боброво", "sub": "Ветвь Соколовых"}, {"section": "Родовые гнёзда", "id": "ural", "title": "Урал · Нижний Тагил и Пермь", "sub": "Ветвь Волковых"}], "persons": [{"id": "belov-ilya-1886", "sex": "M", "name": "Илья Белов", "full_label": "Белов Илья Захарович", "orig_name": "Белов Илья Захарович", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1886, "death": 1950, "end": 1950, "lifespan": "1886–1950", "birth_text": "1886", "death_text": "1950", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "лоцман на Сухоне", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "belova-pelageya-1915", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (линия Беловых)"}, {"id": "belov-kondratiy-1822", "sex": "M", "name": "Кондратий Белов?", "full_label": "Белов Кондратий (гипотеза, Тотьма)", "orig_name": "Белов Кондратий (гипотеза, Тотьма)", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1822, "death": 1884, "end": 1884, "lifespan": "1822–1884", "birth_text": "~1822", "death_text": "1884", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "", "relatives": "", "notes": "Гипотеза по описи Тотемского уезда.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "belov-zakhar-1855", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра4деды (Беловы)"}, {"id": "belov-zakhar-1855", "sex": "M", "name": "Захар Белов", "full_label": "Белов Захар Кондратьевич", "orig_name": "Белов Захар Кондратьевич", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1855, "death": 1922, "end": 1922, "lifespan": "1855–1922", "birth_text": "~1855", "death_text": "1922", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "", "relatives": "", "notes": "Гипотеза по фамильному списку г. Тотьмы 1880-х гг. (нет скана МК).", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "belov-ilya-1886", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3дед (Беловы)"}, {"id": "belova-evdokiya-1890", "sex": "F", "name": "Евдокия Белова", "full_label": "Белова Евдокия Ивановна", "orig_name": "Белова Евдокия Ивановна", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1890, "death": 1966, "end": 1966, "lifespan": "1890–1966", "birth_text": "1890", "death_text": "1966", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "", "relatives": "", "notes": "Отчество восстановлено по косвенному упоминанию; требуется проверка МК.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "belova-pelageya-1915", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра2бабушка (линия Беловых)"}, {"id": "belova-pelageya-1915", "sex": "F", "name": "Пелагея Белова", "full_label": "Морозова (Белова) Пелагея Ильинична", "orig_name": "Морозова (Белова) Пелагея Ильинична", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1915, "death": 1994, "end": 1994, "lifespan": "1915–1994", "birth_text": "1915", "death_text": "1994", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "кружевница, колхозница", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "morozova-anna-1942", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1бабушка (ветвь Морозовых)"}, {"id": "gromov-mikhail-1912", "sex": "M", "name": "Михаил Громов", "full_label": "Громов Михаил Семёнович", "orig_name": "Громов Михаил Семёнович", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1912, "death": 1979, "end": 1979, "lifespan": "1912–1979", "birth_text": "1912", "death_text": "1979", "place": "г. Тамбов", "places_full": "г. Тамбов", "lat": 52.721, "lon": 41.452, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2", "voronezh"], "treeParent": "gromova-ekaterina-1916", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1бабушки Екатерины"}, {"id": "gromov-savva-1824", "sex": "M", "name": "Савва Громов?", "full_label": "Громов Савва (гипотеза, 1850 г.)", "orig_name": "Громов Савва (гипотеза, 1850 г.)", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1824, "death": 1888, "end": 1888, "lifespan": "1824–1888", "birth_text": "~1824", "death_text": "1888", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "", "relatives": "", "notes": "Гипотеза по IX ревизии Усманского уезда.", "portrait": null, "artifacts": [], "groups": ["all", "candidates", "voronezh"], "treeParent": "gromov-timofey-1856", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра4деды (Громовы)"}, {"id": "gromov-semen-1885", "sex": "M", "name": "Семён Громов", "full_label": "Громов Семён Тимофеевич", "orig_name": "Громов Семён Тимофеевич", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1885, "death": 1948, "end": 1948, "lifespan": "1885–1948", "birth_text": "1885", "death_text": "1948", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "кузнец", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "gromova-ekaterina-1916", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (линия Громовых)"}, {"id": "gromov-timofey-1856", "sex": "M", "name": "Тимофей Громов", "full_label": "Громов Тимофей Саввич", "orig_name": "Громов Тимофей Саввич", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1856, "death": 1921, "end": 1921, "lifespan": "1856–1921", "birth_text": "~1856", "death_text": "1921", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "", "relatives": "", "notes": "Кандидат по индексу Усманского уезда 1885 г.; требуется сверка по МК.", "portrait": null, "artifacts": [], "groups": ["all", "voronezh", "candidates"], "treeParent": "gromov-semen-1885", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3дед (Громовы)"}, {"id": "gromova-akulina-1889", "sex": "F", "name": "Акулина Громова", "full_label": "Громова Акулина Петровна", "orig_name": "Громова Акулина Петровна", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1889, "death": 1964, "end": 1964, "lifespan": "1889–1964", "birth_text": "1889", "death_text": "1964", "place": "г. Тамбов", "places_full": "г. Тамбов", "lat": 52.721, "lon": 41.452, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "gromova-ekaterina-1916", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (линия Громовых)"}, {"id": "gromova-ekaterina-1916", "sex": "F", "name": "Екатерина Громова", "full_label": "Соколова (Громова) Екатерина Семёновна", "orig_name": "Соколова (Громова) Екатерина Семёновна", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1916, "death": 1997, "end": 1997, "lifespan": "1916–1997", "birth_text": "1916", "death_text": "1997", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "фельдшер", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-sergey-1940", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1бабушка по отцу"}, {"id": "karpov-egor-1890", "sex": "M", "name": "Егор Карпов", "full_label": "Карпов Егор Никитич", "orig_name": "Карпов Егор Никитич", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1890, "death": 1953, "end": 1953, "lifespan": "1890–1953", "birth_text": "1890", "death_text": "1953", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "кожевник", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "karpova-nadezhda-1919", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (линия Карповых)"}, {"id": "karpov-nikita-1859", "sex": "M", "name": "Никита Карпов", "full_label": "Карпов Никита Осипович", "orig_name": "Карпов Никита Осипович", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1859, "death": 1925, "end": 1925, "lifespan": "1859–1925", "birth_text": "~1859", "death_text": "1925", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "Кандидат из алфавитного указателя Кунгурского уезда (ГАПК).", "portrait": null, "artifacts": [], "groups": ["all", "ural", "candidates"], "treeParent": "karpov-egor-1890", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3дед (Карповы)"}, {"id": "karpov-osip-1827", "sex": "M", "name": "Осип Карпов?", "full_label": "Карпов Осип (кандидат, Кунгур)", "orig_name": "Карпов Осип (кандидат, Кунгур)", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1827, "death": 1891, "end": 1891, "lifespan": "1827–1891", "birth_text": "~1827", "death_text": "1891", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "Кандидат по фонду Кунгурской ратуши (ГАПК).", "portrait": null, "artifacts": [], "groups": ["all", "candidates", "ural"], "treeParent": "karpov-nikita-1859", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "кандидат в пра4деды (Карповы)"}, {"id": "karpov-pavel-1917", "sex": "M", "name": "Павел Карпов", "full_label": "Карпов Павел Егорович", "orig_name": "Карпов Павел Егорович", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1917, "death": 1982, "end": 1982, "lifespan": "1917–1982", "birth_text": "1917", "death_text": "1982", "place": "г. Екатеринбург", "places_full": "г. Екатеринбург", "lat": 56.838, "lon": 60.597, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2", "ural"], "treeParent": "karpova-nadezhda-1919", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1бабушки Надежды"}, {"id": "karpova-darya-1893", "sex": "F", "name": "Дарья Карпова", "full_label": "Карпова Дарья Васильевна", "orig_name": "Карпова Дарья Васильевна", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1893, "death": 1971, "end": 1971, "lifespan": "1893–1971", "birth_text": "1893", "death_text": "1971", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "karpova-nadezhda-1919", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (линия Карповых)"}, {"id": "karpova-nadezhda-1919", "sex": "F", "name": "Надежда Карпова", "full_label": "Волкова (Карпова) Надежда Егоровна", "orig_name": "Волкова (Карпова) Надежда Егоровна", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1919, "death": 1999, "end": 1999, "lifespan": "1919–1999", "birth_text": "1919", "death_text": "1999", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "чертежница", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkov-nikolay-1944", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1бабушка (ветвь Волковых)"}, {"id": "kuznetsov-vasiliy-1884", "sex": "M", "name": "Василий Кузнецов", "full_label": "Кузнецов Василий Никитич", "orig_name": "Кузнецов Василий Никитич", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1884, "death": 1951, "end": 1951, "lifespan": "1884–1951", "birth_text": "1884", "death_text": "1951", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "Восприемник при крещении Ивана Соколова в 1914 г. Пример фиксации FAN-клуба.", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "godparent", "sibMode": null, "island": "godparents", "relLabel": "крёстный И. П. Соколова (1914)"}, {"id": "lebedev-andrey-1919", "sex": "M", "name": "Андрей Лебедев", "full_label": "Лебедев Андрей Ильич", "orig_name": "Лебедев Андрей Ильич", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1919, "death": 1984, "end": 1984, "lifespan": "1919–1984", "birth_text": "1919", "death_text": "1984", "place": "г. Самара", "places_full": "г. Самара", "lat": 53.195, "lon": 50.1, "occupation": "речной механик, участник ВОВ", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ww2"], "treeParent": "lebedeva-mariya-1946", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1дед (ветвь Лебедевых)"}, {"id": "lebedev-ilya-1891", "sex": "M", "name": "Илья Лебедев", "full_label": "Лебедев Илья Матвеевич", "orig_name": "Лебедев Илья Матвеевич", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1891, "death": 1958, "end": 1958, "lifespan": "1891–1958", "birth_text": "1891", "death_text": "1958", "place": "г. Самара", "places_full": "г. Самара", "lat": 53.195, "lon": 50.1, "occupation": "машинист волжского парохода", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "lebedev-andrey-1919", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (ветвь Лебедевых)"}, {"id": "lebedev-kirill-1828", "sex": "M", "name": "Кирилл Лебедев", "full_label": "Лебедев Кирилл Савельевич", "orig_name": "Лебедев Кирилл Савельевич", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": false, "birth": 1828, "death": 1898, "end": 1898, "lifespan": "1828–1898", "birth_text": "~1828", "death_text": "1898", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "", "relatives": "", "notes": "Кандидат по X ревизии 1858 г. Самарской губернии.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "lebedev-matvey-1860", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра4дед (Лебедевы)"}, {"id": "lebedev-matvey-1860", "sex": "M", "name": "Матвей Лебедев", "full_label": "Лебедев Матвей Кириллович", "orig_name": "Лебедев Матвей Кириллович", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1860, "death": 1931, "end": 1931, "lifespan": "1860–1931", "birth_text": "~1860", "death_text": "1931", "place": "г. Самара", "places_full": "г. Самара", "lat": 53.195, "lon": 50.1, "occupation": "бурлак, затем лодочник", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "lebedev-ilya-1891", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3дед (Лебедевы)"}, {"id": "lebedev-saveliy-1796", "sex": "M", "name": "Савелий Лебедев?", "full_label": "Лебедев Савелий (гипотеза, 1834 г.)", "orig_name": "Лебедев Савелий (гипотеза, 1834 г.)", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": false, "birth": 1796, "death": 1861, "end": 1861, "lifespan": "1796–1861", "birth_text": "~1796", "death_text": "1861", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "", "relatives": "", "notes": "Гипотеза по VIII ревизии Симбирской губернии.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "lebedev-kirill-1828", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра5деды (Лебедевы)"}, {"id": "lebedev-sergey-1949", "sex": "M", "name": "Сергей Лебедев", "full_label": "Лебедев Сергей Андреевич", "orig_name": "Лебедев Сергей Андреевич", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": true, "birth": 1949, "death": 2018, "end": 2018, "lifespan": "1949–2018", "birth_text": "1949", "death_text": "2018", "place": "г. Саратов", "places_full": "г. Саратов", "lat": 51.533, "lon": 46.034, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "lebedeva-mariya-1946", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат бабушки Марии"}, {"id": "lebedev-vasiliy-1922", "sex": "M", "name": "Василий Лебедев", "full_label": "Лебедев Василий Ильич", "orig_name": "Лебедев Василий Ильич", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": true, "birth": 1922, "death": 1995, "end": 1995, "lifespan": "1922–1995", "birth_text": "1922", "death_text": "1995", "place": "г. Казань", "places_full": "г. Казань", "lat": 55.796, "lon": 49.106, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2"], "treeParent": "lebedev-andrey-1919", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1деда Андрея"}, {"id": "lebedeva-lukerya-1863", "sex": "F", "name": "Лукерья Лебедева", "full_label": "Лебедева Лукерья Егоровна", "orig_name": "Лебедева Лукерья Егоровна", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1863, "death": 1936, "end": 1936, "lifespan": "1863–1936", "birth_text": "~1863", "death_text": "1936", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "lebedev-ilya-1891", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3бабушка (Лебедевы)"}, {"id": "lebedeva-mariya-1946", "sex": "F", "name": "Мария Лебедева", "full_label": "Волкова (Лебедева) Мария Андреевна", "orig_name": "Волкова (Лебедева) Мария Андреевна", "branch": "lebedev", "direct": true, "living": "living", "confirmed": true, "birth": 1946, "death": null, "end": 2026, "lifespan": "род. 1946", "birth_text": "1946", "death_text": "", "place": "г. Самара", "places_full": "г. Самара", "lat": 53.195, "lon": 50.1, "occupation": "библиотекарь", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "volkova-elena-1970", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "бабушка по матери"}, {"id": "lebedeva-varvara-1894", "sex": "F", "name": "Варвара Лебедева", "full_label": "Лебедева Варвара Николаевна", "orig_name": "Лебедева Варвара Николаевна", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1894, "death": 1973, "end": 1973, "lifespan": "1894–1973", "birth_text": "1894", "death_text": "1973", "place": "г. Казань", "places_full": "г. Казань", "lat": 55.796, "lon": 49.106, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "lebedev-andrey-1919", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (ветвь Лебедевых)"}, {"id": "morozov-alexey-1852", "sex": "M", "name": "Алексей Морозов", "full_label": "Морозов Алексей Никифорович", "orig_name": "Морозов Алексей Никифорович", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1852, "death": 1919, "end": 1919, "lifespan": "1852–1919", "birth_text": "~1852", "death_text": "1919", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "черносошный крестьянин", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "morozov-vasiliy-1884", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3дед (Морозовы)"}, {"id": "morozov-fedor-1912", "sex": "M", "name": "Фёдор Морозов", "full_label": "Морозов Фёдор Васильевич", "orig_name": "Морозов Фёдор Васильевич", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1912, "death": 1943, "end": 1943, "lifespan": "1912–1943", "birth_text": "1912", "death_text": "1943", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "плотник, красноармеец (ВОВ)", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ww2"], "treeParent": "morozova-anna-1942", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1дед (ветвь Морозовых)"}, {"id": "morozov-frol-1786", "sex": "M", "name": "Фрол Морозов?", "full_label": "Морозов Фрол (гипотеза, 1816 г.)", "orig_name": "Морозов Фрол (гипотеза, 1816 г.)", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1786, "death": 1851, "end": 1851, "lifespan": "1786–1851", "birth_text": "~1786", "death_text": "1851", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "", "relatives": "", "notes": "Гипотеза по именной росписи Вологодского уезда 1816 г.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "morozov-nikifor-1820", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра5деды"}, {"id": "morozov-nikifor-1820", "sex": "M", "name": "Никифор Морозов", "full_label": "Морозов Никифор Фролович", "orig_name": "Морозов Никифор Фролович", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1820, "death": 1889, "end": 1889, "lifespan": "1820–1889", "birth_text": "~1820", "death_text": "1889", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "morozov-alexey-1852", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра4дед (Морозовы)"}, {"id": "morozov-nikolay-1939", "sex": "M", "name": "Николай Морозов", "full_label": "Морозов Николай Фёдорович", "orig_name": "Морозов Николай Фёдорович", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1939, "death": 1998, "end": 1998, "lifespan": "1939–1998", "birth_text": "1939", "death_text": "1998", "place": "г. Вологда", "places_full": "г. Вологда", "lat": 59.224, "lon": 39.884, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "morozova-anna-1942", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат бабушки Анны"}, {"id": "morozov-prokofiy-1880", "sex": "M", "name": "Прокофий Морозов", "full_label": "Морозов Прокофий Алексеевич", "orig_name": "Морозов Прокофий Алексеевич", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1880, "death": 1933, "end": 1933, "lifespan": "1880–1933", "birth_text": "1880", "death_text": "1933", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "morozov-vasiliy-1884", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра2деда Василия"}, {"id": "morozov-stepan-1909", "sex": "M", "name": "Степан Морозов", "full_label": "Морозов Степан Васильевич", "orig_name": "Морозов Степан Васильевич", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1909, "death": 1974, "end": 1974, "lifespan": "1909–1974", "birth_text": "1909", "death_text": "1974", "place": "г. Тотьма, Вологодская губ.", "places_full": "г. Тотьма, Вологодская губ.", "lat": 59.976, "lon": 42.762, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2"], "treeParent": "morozov-fedor-1912", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1деда Фёдора"}, {"id": "morozov-vasiliy-1884", "sex": "M", "name": "Василий Морозов", "full_label": "Морозов Василий Алексеевич", "orig_name": "Василій Алексѣевъ Морозовъ", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1884, "death": 1948, "end": 1948, "lifespan": "1884–1948", "birth_text": "18.01.1884 ст. ст.", "death_text": "1948", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "бондарь, крестьянин", "relatives": "", "notes": "", "portrait": null, "artifacts": [{"id": "A-0002", "title": "Выписка из метрической книги 1884 г. (демо)", "ref": "ГАВО Вологда (демо), Ф. 496, Оп. 19, Д. 312", "date": "18.01.1884 ст. ст.", "img": "thumbs/demo_metric_book_1884.jpg", "url": "https://gosarchive.gov35.ru/", "scan_hidden": false}], "groups": ["all", "direct", "confirmed"], "treeParent": "morozov-fedor-1912", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (ветвь Морозовых)"}, {"id": "morozova-anna-1942", "sex": "F", "name": "Анна Морозова", "full_label": "Соколова (Морозова) Анна Фёдоровна", "orig_name": "Соколова (Морозова) Анна Фёдоровна", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1942, "death": 2021, "end": 2021, "lifespan": "1942–2021", "birth_text": "1942", "death_text": "2021", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "учитель русского языка", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "sokolov-dmitriy-1968", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "бабушка по отцу"}, {"id": "morozova-domna-1887", "sex": "F", "name": "Домна Морозова", "full_label": "Морозова Домна Алексеевна", "orig_name": "Морозова Домна Алексеевна", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1887, "death": 1955, "end": 1955, "lifespan": "1887–1955", "birth_text": "1887", "death_text": "1955", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "morozov-fedor-1912", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (ветвь Морозовых)"}, {"id": "morozova-klavdiya-1916", "sex": "F", "name": "Клавдия Морозова", "full_label": "Морозова Клавдия Васильевна", "orig_name": "Морозова Клавдия Васильевна", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1916, "death": 1991, "end": 1991, "lifespan": "1916–1991", "birth_text": "1916", "death_text": "1991", "place": "г. Архангельск", "places_full": "г. Архангельск", "lat": 64.54, "lon": 40.515, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "morozov-fedor-1912", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра пра1деда Фёдора"}, {"id": "morozova-stefanida-1856", "sex": "F", "name": "Стефанида Морозова", "full_label": "Морозова Стефанида Петровна", "orig_name": "Морозова Стефанида Петровна", "branch": "morozov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1856, "death": 1928, "end": 1928, "lifespan": "1856–1928", "birth_text": "~1856", "death_text": "1928", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "morozov-vasiliy-1884", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3бабушка (Морозовы)"}, {"id": "orlov-fedor-1892", "sex": "M", "name": "Фёдор Орлов", "full_label": "Орлов Фёдор Гаврилович", "orig_name": "Орлов Фёдор Гаврилович", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1892, "death": 1962, "end": 1962, "lifespan": "1892–1962", "birth_text": "1892", "death_text": "1962", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "мещанин, приказчик", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "orlova-tatyana-1921", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (линия Орловых)"}, {"id": "orlov-gavriil-1861", "sex": "M", "name": "Гавриил Орлов", "full_label": "Орлов Гавриил Платонович", "orig_name": "Орлов Гавриил Платонович", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": false, "birth": 1861, "death": 1927, "end": 1927, "lifespan": "1861–1927", "birth_text": "~1861", "death_text": "1927", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "", "relatives": "", "notes": "Гипотеза по мещанским спискам Сызрани 1890-х гг.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "orlov-fedor-1892", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3дед (Орловы)"}, {"id": "orlov-platon-1830", "sex": "M", "name": "Платон Орлов?", "full_label": "Орлов Платон (гипотеза, Сызрань)", "orig_name": "Орлов Платон (гипотеза, Сызрань)", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": false, "birth": 1830, "death": 1894, "end": 1894, "lifespan": "1830–1894", "birth_text": "~1830", "death_text": "1894", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "", "relatives": "", "notes": "Гипотеза по посемейным спискам мещан г. Сызрани.", "portrait": null, "artifacts": [], "groups": ["all", "candidates"], "treeParent": "orlov-gavriil-1861", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра4деды (Орловы)"}, {"id": "orlova-agrafena-1895", "sex": "F", "name": "Аграфена Орлова", "full_label": "Орлова Аграфена Степановна", "orig_name": "Орлова Аграфена Степановна", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1895, "death": 1975, "end": 1975, "lifespan": "1895–1975", "birth_text": "1895", "death_text": "1975", "place": "г. Саратов", "places_full": "г. Саратов", "lat": 51.533, "lon": 46.034, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "orlova-tatyana-1921", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (линия Орловых)"}, {"id": "orlova-tatyana-1921", "sex": "F", "name": "Татьяна Орлова", "full_label": "Лебедева (Орлова) Татьяна Фёдоровна", "orig_name": "Лебедева (Орлова) Татьяна Фёдоровна", "branch": "lebedev", "direct": true, "living": "deceased", "confirmed": true, "birth": 1921, "death": 2002, "end": 2002, "lifespan": "1921–2002", "birth_text": "1921", "death_text": "2002", "place": "г. Сызрань, Симбирская губ.", "places_full": "г. Сызрань, Симбирская губ.", "lat": 53.155, "lon": 48.468, "occupation": "бухгалтер", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed"], "treeParent": "lebedeva-mariya-1946", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1бабушка (ветвь Лебедевых)"}, {"id": "orlova-vera-1925", "sex": "F", "name": "Вера Орлова", "full_label": "Орлова Вера Фёдоровна", "orig_name": "Орлова Вера Фёдоровна", "branch": "lebedev", "direct": false, "living": "deceased", "confirmed": true, "birth": 1925, "death": 2009, "end": 2009, "lifespan": "1925–2009", "birth_text": "1925", "death_text": "2009", "place": "г. Саратов", "places_full": "г. Саратов", "lat": 51.533, "lon": 46.034, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "orlova-tatyana-1921", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра пра1бабушки Татьяны"}, {"id": "petrova-feodosiya-1888", "sex": "F", "name": "Феодосия Петрова", "full_label": "Петрова Феодосия Ивановна", "orig_name": "Петрова Феодосия Ивановна", "branch": "morozov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1860, "death": 1924, "end": 1924, "lifespan": "1860–1924", "birth_text": "1860", "death_text": "1924", "place": "д. Борки, Вологодская губ.", "places_full": "д. Борки, Вологодская губ.", "lat": 59.58, "lon": 40.42, "occupation": "", "relatives": "", "notes": "Восприемница в МК 1884 г. по д. Борки.", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "godparent", "sibMode": null, "island": "godparents", "relLabel": "крёстная В. А. Морозова (1884)"}, {"id": "smirnov-igor-1966", "sex": "M", "name": "Игорь Смирнов", "full_label": "Смирнов Игорь Павлович", "orig_name": "Смирнов Игорь Павлович", "branch": "sokolov", "direct": false, "living": "living", "confirmed": true, "birth": 1966, "death": null, "end": 2026, "lifespan": "род. 1966", "birth_text": "1966", "death_text": "", "place": "г. Воронеж", "places_full": "г. Воронеж", "lat": 51.672, "lon": 39.184, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolova-olga-1965", "treeDashed": false, "kinship": "inlaw", "sibMode": null, "island": "inlaws", "relLabel": "муж тёти Ольги Соколовой"}, {"id": "sokolov-alexei-1910", "sex": "M", "name": "Алексей Соколов", "full_label": "Соколов Алексей Павлович", "orig_name": "Соколов Алексей Павлович", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1910, "death": 1943, "end": 1943, "lifespan": "1910–1943", "birth_text": "1910", "death_text": "1943", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "красноармеец, погиб под Курском", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2", "voronezh"], "treeParent": "sokolov-ivan-1914", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1деда Ивана"}, {"id": "sokolov-alexey-1996", "sex": "M", "name": "Алексей Соколов", "full_label": "Соколов Алексей Дмитриевич", "orig_name": "Соколов Алексей Дмитриевич", "branch": "proband", "direct": true, "living": "living", "confirmed": true, "birth": 1996, "death": null, "end": 2026, "lifespan": "род. 1996", "birth_text": "1996", "death_text": "", "place": "г. Воронеж", "places_full": "г. Воронеж", "lat": 51.672, "lon": 39.184, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": null, "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пробанд"}, {"id": "sokolov-dmitriy-1968", "sex": "M", "name": "Дмитрий Соколов", "full_label": "Соколов Дмитрий Сергеевич", "orig_name": "Соколов Дмитрий Сергеевич", "branch": "sokolov", "direct": true, "living": "living", "confirmed": true, "birth": 1968, "death": null, "end": 2026, "lifespan": "род. 1968", "birth_text": "1968", "death_text": "", "place": "г. Воронеж", "places_full": "г. Воронеж", "lat": 51.672, "lon": 39.184, "occupation": "инженер-конструктор", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "отец"}, {"id": "sokolov-efim-1822", "sex": "M", "name": "Ефим Соколов", "full_label": "Соколов Ефим Назарович", "orig_name": "Соколов Ефим Назарович", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1822, "death": 1894, "end": 1894, "lifespan": "1822–1894", "birth_text": "~1822", "death_text": "1894", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "однодворец (X ревизия 1858 г.)", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-grigoriy-1854", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра4дед по отцу"}, {"id": "sokolov-grigoriy-1854", "sex": "M", "name": "Григорий Соколов", "full_label": "Соколов Григорий Ефимович", "orig_name": "Соколов Григорий Ефимович", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1854, "death": 1924, "end": 1924, "lifespan": "1854–1924", "birth_text": "~1854", "death_text": "1924", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "крестьянин-однодворец", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-pavel-1886", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3дед по отцу"}, {"id": "sokolov-ivan-1914", "sex": "M", "name": "Иван Соколов", "full_label": "Соколов Иван Павлович", "orig_name": "Іоаннъ Павловъ Соколовъ", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1914, "death": 1988, "end": 1988, "lifespan": "1914–1988", "birth_text": "03.02.1914 ст. ст.", "death_text": "1988", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "агроном, участник ВОВ", "relatives": "", "notes": "Пример дореволюционной даты по старому стилю (calendar: julian) и архивного документа с защитой ToS при --public сборке.", "portrait": null, "artifacts": [{"id": "A-0001", "title": "Наградной лист (демо-скан, ограничен для рехостинга)", "ref": "ЦАМО (демо), Ф. 33, Оп. 686044, Д. 101", "date": "1944", "img": "thumbs/demo_archive_extract_1944.jpg", "url": "https://pamyat-naroda.ru/", "scan_hidden": false}], "groups": ["all", "direct", "confirmed", "ww2", "voronezh"], "treeParent": "sokolov-sergey-1940", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1дед по отцу"}, {"id": "sokolov-maxim-2002", "sex": "M", "name": "Максим Соколов", "full_label": "Соколов Максим Дмитриевич", "orig_name": "Соколов Максим Дмитриевич", "branch": "sokolov", "direct": false, "living": "living", "confirmed": true, "birth": 2002, "death": null, "end": 2026, "lifespan": "род. 2002", "birth_text": "2002", "death_text": "", "place": "г. Москва", "places_full": "г. Москва", "lat": 55.755, "lon": 37.617, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат"}, {"id": "sokolov-nazar-1790", "sex": "M", "name": "Назар Соколов?", "full_label": "Соколов Назар (кандидат, VII ревизия)", "orig_name": "Соколов Назар (кандидат, VII ревизия)", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1790, "death": 1854, "end": 1854, "lifespan": "1790–1854", "birth_text": "~1790", "death_text": "1854", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "Пример карточки-кандидата (пунктирный узел): требуется проверка по ревизской сказке 1834 г.", "portrait": null, "artifacts": [], "groups": ["all", "candidates", "voronezh"], "treeParent": "sokolov-efim-1822", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "кандидат в пра5деды"}, {"id": "sokolov-pavel-1886", "sex": "M", "name": "Павел Соколов", "full_label": "Соколов Павел Григорьевич", "orig_name": "Соколов Павел Григорьевич", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1886, "death": 1952, "end": 1952, "lifespan": "1886–1952", "birth_text": "~1886", "death_text": "1952", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "государственный крестьянин", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-ivan-1914", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед по отцу"}, {"id": "sokolov-sergey-1940", "sex": "M", "name": "Сергей Соколов", "full_label": "Соколов Сергей Иванович", "orig_name": "Соколов Сергей Иванович", "branch": "sokolov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1940, "death": 2016, "end": 2016, "lifespan": "1940–2016", "birth_text": "14.05.1940", "death_text": "2016", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "инженер-механик", "relatives": "", "notes": "Демо-персона. Пример карточки с семейным документом, разрешённым к публичному показу.", "portrait": null, "artifacts": [{"id": "D-0001", "title": "Семейная памятная запись (демо, разрешена публикация)", "ref": "", "date": "1965", "img": "thumbs/demo_family_note_1965.jpg", "url": "thumbs/demo_family_note_1965.jpg", "scan_hidden": false}], "groups": ["all", "direct", "confirmed", "voronezh"], "treeParent": "sokolov-dmitriy-1968", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "дед по отцу"}, {"id": "sokolov-trofim-1850", "sex": "M", "name": "Трофим Соколов", "full_label": "Соколов Трофим Ефимович", "orig_name": "Соколов Трофим Ефимович", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1850, "death": 1916, "end": 1916, "lifespan": "1850–1916", "birth_text": "1850", "death_text": "1916", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-grigoriy-1854", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра3деда Григория"}, {"id": "sokolov-viktor-1938", "sex": "M", "name": "Виктор Соколов", "full_label": "Соколов Виктор Иванович", "orig_name": "Соколов Виктор Иванович", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1938, "death": 2004, "end": 2004, "lifespan": "1938–2004", "birth_text": "1938", "death_text": "2004", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-sergey-1940", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат деда Сергея"}, {"id": "sokolov-yakov-1882", "sex": "M", "name": "Яков Соколов", "full_label": "Соколов Яков Григорьевич", "orig_name": "Соколов Яков Григорьевич", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1882, "death": 1937, "end": 1937, "lifespan": "1882–1937", "birth_text": "1882", "death_text": "1937", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-pavel-1886", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра2деда Павла"}, {"id": "sokolova-avdotya-1890", "sex": "F", "name": "Авдотья Соколова", "full_label": "Соколова Авдотья Григорьевна", "orig_name": "Соколова Авдотья Григорьевна", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1890, "death": 1961, "end": 1961, "lifespan": "1890–1961", "birth_text": "1890", "death_text": "1961", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-pavel-1886", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра пра2деда Павла"}, {"id": "sokolova-darya-1999", "sex": "F", "name": "Дарья Соколова", "full_label": "Соколова Дарья Дмитриевна", "orig_name": "Соколова Дарья Дмитриевна", "branch": "sokolov", "direct": false, "living": "living", "confirmed": true, "birth": 1999, "death": null, "end": 2026, "lifespan": "род. 1999", "birth_text": "1999", "death_text": "", "place": "г. Воронеж", "places_full": "г. Воронеж", "lat": 51.672, "lon": 39.184, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра"}, {"id": "sokolova-galina-1946", "sex": "F", "name": "Галина Соколова", "full_label": "Соколова Галина Ивановна", "orig_name": "Соколова Галина Ивановна", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1946, "death": 2022, "end": 2022, "lifespan": "1946–2022", "birth_text": "1946", "death_text": "2022", "place": "г. Тамбов", "places_full": "г. Тамбов", "lat": 52.721, "lon": 41.452, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-sergey-1940", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра деда Сергея"}, {"id": "sokolova-olga-1965", "sex": "F", "name": "Ольга Соколова", "full_label": "Соколова Ольга Сергеевна", "orig_name": "Соколова Ольга Сергеевна", "branch": "sokolov", "direct": false, "living": "living", "confirmed": true, "birth": 1965, "death": null, "end": 2026, "lifespan": "род. 1965", "birth_text": "1965", "death_text": "", "place": "г. Воронеж", "places_full": "г. Воронеж", "lat": 51.672, "lon": 39.184, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-dmitriy-1968", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "тётя (сестра отца)"}, {"id": "sokolova-praskovya-1918", "sex": "F", "name": "Прасковья Соколова", "full_label": "Соколова Прасковья Павловна", "orig_name": "Соколова Прасковья Павловна", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1918, "death": 1995, "end": 1995, "lifespan": "1918–1995", "birth_text": "1918", "death_text": "1995", "place": "с. Усмань, Тамбовская губ.", "places_full": "с. Усмань, Тамбовская губ.", "lat": 52.049, "lon": 39.736, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "voronezh"], "treeParent": "sokolov-ivan-1914", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра пра1деда Ивана"}, {"id": "sokolova-ulyana-1858", "sex": "F", "name": "Ульяна Соколова", "full_label": "Соколова Ульяна Ивановна", "orig_name": "Соколова Ульяна Ивановна", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1858, "death": 1930, "end": 1930, "lifespan": "1858–1930", "birth_text": "~1858", "death_text": "1930", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "Имя из записи о крещении 1886 г.; девичья фамилия не установлена.", "portrait": null, "artifacts": [], "groups": ["all", "voronezh", "candidates"], "treeParent": "sokolov-pavel-1886", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3бабушка по отцу"}, {"id": "titov-kuzma-1858", "sex": "M", "name": "Кузьма Титов?", "full_label": "Титов Кузьма (гипотеза, с. Боброво)", "orig_name": "Титов Кузьма (гипотеза, с. Боброво)", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1858, "death": 1920, "end": 1920, "lifespan": "1858–1920", "birth_text": "~1858", "death_text": "1920", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "Гипотеза об отце Марфы Титовой по односельчанам с. Боброво.", "portrait": null, "artifacts": [], "groups": ["all", "candidates", "voronezh"], "treeParent": "titova-marfa-1888", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "гипотеза в пра3деды (Титовы)"}, {"id": "titova-marfa-1888", "sex": "F", "name": "Марфа Титова", "full_label": "Соколова (Титова) Марфа Кузьминична", "orig_name": "Соколова (Титова) Марфа Кузьминична", "branch": "sokolov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1888, "death": 1960, "end": 1960, "lifespan": "1888–1960", "birth_text": "~1888", "death_text": "1960", "place": "с. Боброво, Воронежская губ.", "places_full": "с. Боброво, Воронежская губ.", "lat": 51.096, "lon": 40.021, "occupation": "", "relatives": "", "notes": "Девичья фамилия указана по семейному преданию; ждём запись о браке ~1908 г.", "portrait": null, "artifacts": [], "groups": ["all", "voronezh", "candidates"], "treeParent": "sokolov-ivan-1914", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра2бабушка по отцу"}, {"id": "volkov-andrey-1857", "sex": "M", "name": "Андрей Волков", "full_label": "Волков Андрей Ермолаевич", "orig_name": "Волков Андрей Ермолаевич", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1857, "death": 1926, "end": 1926, "lifespan": "1857–1926", "birth_text": "~1857", "death_text": "1926", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "горнозаводской мастеровой", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkov-semen-1889", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра3дед (Волковы)"}, {"id": "volkov-andrey-1974", "sex": "M", "name": "Андрей Волков", "full_label": "Волков Андрей Николаевич", "orig_name": "Волков Андрей Николаевич", "branch": "volkov", "direct": false, "living": "living", "confirmed": true, "birth": 1974, "death": null, "end": 2026, "lifespan": "род. 1974", "birth_text": "1974", "death_text": "", "place": "г. Екатеринбург", "places_full": "г. Екатеринбург", "lat": 56.838, "lon": 60.597, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ural"], "treeParent": "volkova-elena-1970", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "дядя (брат матери)"}, {"id": "volkov-demid-1794", "sex": "M", "name": "Демид Волков?", "full_label": "Волков Демид (кандидат, ГАПК)", "orig_name": "Волков Демид (кандидат, ГАПК)", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1794, "death": 1858, "end": 1858, "lifespan": "1794–1858", "birth_text": "~1794", "death_text": "1858", "place": "г. Пермь", "places_full": "г. Пермь", "lat": 58.01, "lon": 56.25, "occupation": "", "relatives": "", "notes": "Кандидат по ревизии мастеровых 1834 г. (ГАПК).", "portrait": null, "artifacts": [], "groups": ["all", "candidates", "ural"], "treeParent": "volkov-ermolay-1825", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "кандидат в пра5деды"}, {"id": "volkov-ermolay-1825", "sex": "M", "name": "Ермолай Волков", "full_label": "Волков Ермолай Демидович", "orig_name": "Волков Ермолай Демидович", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1825, "death": 1893, "end": 1893, "lifespan": "1825–1893", "birth_text": "~1825", "death_text": "1893", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkov-andrey-1857", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра4дед (Волковы)"}, {"id": "volkov-grigoriy-1915", "sex": "M", "name": "Григорий Волков", "full_label": "Волков Григорий Семёнович", "orig_name": "Волков Григорий Семёнович", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1915, "death": 1944, "end": 1944, "lifespan": "1915–1944", "birth_text": "1915", "death_text": "1944", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "сержант, погиб в ВОВ", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ww2", "ural"], "treeParent": "volkov-petr-1918", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра1деда Петра"}, {"id": "volkov-ignat-1885", "sex": "M", "name": "Игнат Волков", "full_label": "Волков Игнат Андреевич", "orig_name": "Волков Игнат Андреевич", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1885, "death": 1941, "end": 1941, "lifespan": "1885–1941", "birth_text": "1885", "death_text": "1941", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ural"], "treeParent": "volkov-semen-1889", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат пра2деда Семёна"}, {"id": "volkov-nikolay-1944", "sex": "M", "name": "Николай Волков", "full_label": "Волков Николай Петрович", "orig_name": "Волков Николай Петрович", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1944, "death": 2019, "end": 2019, "lifespan": "1944–2019", "birth_text": "1944", "death_text": "2019", "place": "г. Нижний Тагил", "places_full": "г. Нижний Тагил", "lat": 57.919, "lon": 59.965, "occupation": "мастер литейного цеха", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkova-elena-1970", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "дед по матери"}, {"id": "volkov-petr-1918", "sex": "M", "name": "Пётр Волков", "full_label": "Волков Пётр Семёнович", "orig_name": "Волков Пётр Семёнович", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1918, "death": 1991, "end": 1991, "lifespan": "1918–1991", "birth_text": "1918", "death_text": "1991", "place": "г. Пермь", "places_full": "г. Пермь", "lat": 58.01, "lon": 56.25, "occupation": "токарь, труженик тыла", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ww2", "ural"], "treeParent": "volkov-nikolay-1944", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра1дед (ветвь Волковых)"}, {"id": "volkov-semen-1889", "sex": "M", "name": "Семён Волков", "full_label": "Волков Семён Андреевич", "orig_name": "Волков Семён Андреевич", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1889, "death": 1957, "end": 1957, "lifespan": "1889–1957", "birth_text": "1889", "death_text": "1957", "place": "г. Пермь", "places_full": "г. Пермь", "lat": 58.01, "lon": 56.25, "occupation": "мастеровой казённого завода", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkov-petr-1918", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2дед (ветвь Волковых)"}, {"id": "volkov-vladimir-1949", "sex": "M", "name": "Владимир Волков", "full_label": "Волков Владимир Петрович", "orig_name": "Волков Владимир Петрович", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1949, "death": 2012, "end": 2012, "lifespan": "1949–2012", "birth_text": "1949", "death_text": "2012", "place": "г. Екатеринбург", "places_full": "г. Екатеринбург", "lat": 56.838, "lon": 60.597, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ural"], "treeParent": "volkov-nikolay-1944", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "брат деда Николая"}, {"id": "volkova-anastasiya-1892", "sex": "F", "name": "Анастасия Волкова", "full_label": "Волкова Анастасия Михайловна", "orig_name": "Волкова Анастасия Михайловна", "branch": "volkov", "direct": true, "living": "deceased", "confirmed": true, "birth": 1892, "death": 1968, "end": 1968, "lifespan": "1892–1968", "birth_text": "1892", "death_text": "1968", "place": "г. Пермь", "places_full": "г. Пермь", "lat": 58.01, "lon": 56.25, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "volkov-petr-1918", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "пра2бабушка (ветвь Волковых)"}, {"id": "volkova-elena-1970", "sex": "F", "name": "Елена Волкова", "full_label": "Соколова (Волкова) Елена Николаевна", "orig_name": "Соколова (Волкова) Елена Николаевна", "branch": "volkov", "direct": true, "living": "living", "confirmed": true, "birth": 1970, "death": null, "end": 2026, "lifespan": "род. 1970", "birth_text": "1970", "death_text": "", "place": "г. Нижний Тагил", "places_full": "г. Нижний Тагил", "lat": 57.919, "lon": 59.965, "occupation": "врач-терапевт", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "direct", "confirmed", "ural"], "treeParent": "sokolov-alexey-1996", "treeDashed": false, "kinship": "direct", "sibMode": null, "island": null, "relLabel": "мать"}, {"id": "volkova-matrena-1860", "sex": "F", "name": "Матрёна Волкова", "full_label": "Волкова Матрёна Фёдоровна", "orig_name": "Волкова Матрёна Фёдоровна", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": false, "birth": 1860, "death": 1934, "end": 1934, "lifespan": "1860–1934", "birth_text": "~1860", "death_text": "1934", "place": "г. Кунгур, Пермская губ.", "places_full": "г. Кунгур, Пермская губ.", "lat": 57.434, "lon": 56.944, "occupation": "", "relatives": "", "notes": "Предполагаемая мать по ревизским совпадениям возраста.", "portrait": null, "artifacts": [], "groups": ["all", "ural", "candidates"], "treeParent": "volkov-semen-1889", "treeDashed": true, "kinship": "ancestor_hyp", "sibMode": null, "island": null, "relLabel": "пра3бабушка (Волковы)"}, {"id": "volkova-valentina-1941", "sex": "F", "name": "Валентина Волкова", "full_label": "Волкова Валентина Петровна", "orig_name": "Волкова Валентина Петровна", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1941, "death": 2015, "end": 2015, "lifespan": "1941–2015", "birth_text": "1941", "death_text": "2015", "place": "г. Пермь", "places_full": "г. Пермь", "lat": 58.01, "lon": 56.25, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ural"], "treeParent": "volkov-nikolay-1944", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра деда Николая"}, {"id": "volkova-zinaida-1922", "sex": "F", "name": "Зинаида Волкова", "full_label": "Волкова Зинаида Семёновна", "orig_name": "Волкова Зинаида Семёновна", "branch": "volkov", "direct": false, "living": "deceased", "confirmed": true, "birth": 1922, "death": 2003, "end": 2003, "lifespan": "1922–2003", "birth_text": "1922", "death_text": "2003", "place": "г. Нижний Тагил", "places_full": "г. Нижний Тагил", "lat": 57.919, "lon": 59.965, "occupation": "", "relatives": "", "notes": "", "portrait": null, "artifacts": [], "groups": ["all", "confirmed", "ural"], "treeParent": "volkov-petr-1918", "treeDashed": false, "kinship": "sibling", "sibMode": "sameRing", "island": null, "relLabel": "сестра пра1деда Петра"}], "rels": [{"a": "belov-zakhar-1855", "b": "belov-ilya-1886", "type": "parent-of", "status": "single-source"}, {"a": "belov-ilya-1886", "b": "belova-pelageya-1915", "type": "parent-of", "status": "single-source"}, {"a": "belov-ilya-1886", "b": "belova-evdokiya-1890", "type": "spouse-of", "status": "single-source"}, {"a": "belov-kondratiy-1822", "b": "belov-zakhar-1855", "type": "parent-of", "status": "hypothesis"}, {"a": "belova-evdokiya-1890", "b": "belova-pelageya-1915", "type": "parent-of", "status": "single-source"}, {"a": "belova-pelageya-1915", "b": "morozova-anna-1942", "type": "parent-of", "status": "single-source"}, {"a": "belova-pelageya-1915", "b": "morozov-nikolay-1939", "type": "parent-of", "status": "single-source"}, {"a": "belova-pelageya-1915", "b": "morozov-fedor-1912", "type": "spouse-of", "status": "single-source"}, {"a": "gromov-semen-1885", "b": "gromov-mikhail-1912", "type": "parent-of", "status": "single-source"}, {"a": "gromova-akulina-1889", "b": "gromov-mikhail-1912", "type": "parent-of", "status": "single-source"}, {"a": "gromov-mikhail-1912", "b": "gromova-ekaterina-1916", "type": "sibling-of", "status": "single-source"}, {"a": "gromov-savva-1824", "b": "gromov-timofey-1856", "type": "parent-of", "status": "hypothesis"}, {"a": "gromov-timofey-1856", "b": "gromov-semen-1885", "type": "parent-of", "status": "single-source"}, {"a": "gromov-semen-1885", "b": "gromova-ekaterina-1916", "type": "parent-of", "status": "single-source"}, {"a": "gromov-semen-1885", "b": "gromova-akulina-1889", "type": "spouse-of", "status": "single-source"}, {"a": "gromova-akulina-1889", "b": "gromova-ekaterina-1916", "type": "parent-of", "status": "single-source"}, {"a": "gromova-ekaterina-1916", "b": "sokolov-sergey-1940", "type": "parent-of", "status": "single-source"}, {"a": "gromova-ekaterina-1916", "b": "sokolov-viktor-1938", "type": "parent-of", "status": "single-source"}, {"a": "gromova-ekaterina-1916", "b": "sokolova-galina-1946", "type": "parent-of", "status": "single-source"}, {"a": "gromova-ekaterina-1916", "b": "sokolov-ivan-1914", "type": "spouse-of", "status": "single-source"}, {"a": "karpov-nikita-1859", "b": "karpov-egor-1890", "type": "parent-of", "status": "single-source"}, {"a": "karpov-egor-1890", "b": "karpova-nadezhda-1919", "type": "parent-of", "status": "single-source"}, {"a": "karpov-egor-1890", "b": "karpov-pavel-1917", "type": "parent-of", "status": "single-source"}, {"a": "karpov-egor-1890", "b": "karpova-darya-1893", "type": "spouse-of", "status": "single-source"}, {"a": "karpov-osip-1827", "b": "karpov-nikita-1859", "type": "parent-of", "status": "hypothesis"}, {"a": "karpova-darya-1893", "b": "karpov-pavel-1917", "type": "parent-of", "status": "single-source"}, {"a": "karpov-pavel-1917", "b": "karpova-nadezhda-1919", "type": "sibling-of", "status": "single-source"}, {"a": "karpova-darya-1893", "b": "karpova-nadezhda-1919", "type": "parent-of", "status": "single-source"}, {"a": "karpova-nadezhda-1919", "b": "volkov-nikolay-1944", "type": "parent-of", "status": "single-source"}, {"a": "karpova-nadezhda-1919", "b": "volkova-valentina-1941", "type": "parent-of", "status": "single-source"}, {"a": "karpova-nadezhda-1919", "b": "volkov-vladimir-1949", "type": "parent-of", "status": "single-source"}, {"a": "karpova-nadezhda-1919", "b": "volkov-petr-1918", "type": "spouse-of", "status": "single-source"}, {"a": "lebedev-ilya-1891", "b": "lebedev-andrey-1919", "type": "parent-of", "status": "single-source"}, {"a": "lebedeva-varvara-1894", "b": "lebedev-andrey-1919", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-andrey-1919", "b": "lebedeva-mariya-1946", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-andrey-1919", "b": "lebedev-sergey-1949", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-andrey-1919", "b": "orlova-tatyana-1921", "type": "spouse-of", "status": "single-source"}, {"a": "lebedev-andrey-1919", "b": "lebedev-vasiliy-1922", "type": "sibling-of", "status": "single-source"}, {"a": "lebedev-matvey-1860", "b": "lebedev-ilya-1891", "type": "parent-of", "status": "single-source"}, {"a": "lebedeva-lukerya-1863", "b": "lebedev-ilya-1891", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-ilya-1891", "b": "lebedev-vasiliy-1922", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-ilya-1891", "b": "lebedeva-varvara-1894", "type": "spouse-of", "status": "single-source"}, {"a": "lebedev-saveliy-1796", "b": "lebedev-kirill-1828", "type": "parent-of", "status": "hypothesis"}, {"a": "lebedev-kirill-1828", "b": "lebedev-matvey-1860", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-matvey-1860", "b": "lebedeva-lukerya-1863", "type": "spouse-of", "status": "single-source"}, {"a": "orlova-tatyana-1921", "b": "lebedev-sergey-1949", "type": "parent-of", "status": "single-source"}, {"a": "lebedev-sergey-1949", "b": "lebedeva-mariya-1946", "type": "sibling-of", "status": "single-source"}, {"a": "lebedeva-varvara-1894", "b": "lebedev-vasiliy-1922", "type": "parent-of", "status": "single-source"}, {"a": "orlova-tatyana-1921", "b": "lebedeva-mariya-1946", "type": "parent-of", "status": "single-source"}, {"a": "lebedeva-mariya-1946", "b": "volkova-elena-1970", "type": "parent-of", "status": "single-source"}, {"a": "lebedeva-mariya-1946", "b": "volkov-andrey-1974", "type": "parent-of", "status": "single-source"}, {"a": "lebedeva-mariya-1946", "b": "volkov-nikolay-1944", "type": "spouse-of", "status": "single-source"}, {"a": "morozov-nikifor-1820", "b": "morozov-alexey-1852", "type": "parent-of", "status": "single-source"}, {"a": "morozov-alexey-1852", "b": "morozov-vasiliy-1884", "type": "parent-of", "status": "single-source"}, {"a": "morozov-alexey-1852", "b": "morozov-prokofiy-1880", "type": "parent-of", "status": "single-source"}, {"a": "morozov-alexey-1852", "b": "morozova-stefanida-1856", "type": "spouse-of", "status": "single-source"}, {"a": "morozov-vasiliy-1884", "b": "morozov-fedor-1912", "type": "parent-of", "status": "single-source"}, {"a": "morozova-domna-1887", "b": "morozov-fedor-1912", "type": "parent-of", "status": "single-source"}, {"a": "morozov-fedor-1912", "b": "morozova-anna-1942", "type": "parent-of", "status": "single-source"}, {"a": "morozov-fedor-1912", "b": "morozov-nikolay-1939", "type": "parent-of", "status": "single-source"}, {"a": "morozov-fedor-1912", "b": "morozov-stepan-1909", "type": "sibling-of", "status": "single-source"}, {"a": "morozov-fedor-1912", "b": "morozova-klavdiya-1916", "type": "sibling-of", "status": "single-source"}, {"a": "morozov-frol-1786", "b": "morozov-nikifor-1820", "type": "parent-of", "status": "hypothesis"}, {"a": "morozov-nikolay-1939", "b": "morozova-anna-1942", "type": "sibling-of", "status": "single-source"}, {"a": "morozova-stefanida-1856", "b": "morozov-prokofiy-1880", "type": "parent-of", "status": "single-source"}, {"a": "morozov-prokofiy-1880", "b": "morozov-vasiliy-1884", "type": "sibling-of", "status": "single-source"}, {"a": "morozov-vasiliy-1884", "b": "morozov-stepan-1909", "type": "parent-of", "status": "single-source"}, {"a": "morozova-domna-1887", "b": "morozov-stepan-1909", "type": "parent-of", "status": "single-source"}, {"a": "morozov-stepan-1909", "b": "morozova-klavdiya-1916", "type": "sibling-of", "status": "single-source"}, {"a": "morozova-stefanida-1856", "b": "morozov-vasiliy-1884", "type": "parent-of", "status": "single-source"}, {"a": "morozov-vasiliy-1884", "b": "morozova-klavdiya-1916", "type": "parent-of", "status": "single-source"}, {"a": "morozov-vasiliy-1884", "b": "morozova-domna-1887", "type": "spouse-of", "status": "single-source"}, {"a": "morozova-anna-1942", "b": "sokolov-dmitriy-1968", "type": "parent-of", "status": "single-source"}, {"a": "morozova-anna-1942", "b": "sokolova-olga-1965", "type": "parent-of", "status": "single-source"}, {"a": "morozova-anna-1942", "b": "sokolov-sergey-1940", "type": "spouse-of", "status": "single-source"}, {"a": "morozova-domna-1887", "b": "morozova-klavdiya-1916", "type": "parent-of", "status": "single-source"}, {"a": "orlov-gavriil-1861", "b": "orlov-fedor-1892", "type": "parent-of", "status": "single-source"}, {"a": "orlov-fedor-1892", "b": "orlova-tatyana-1921", "type": "parent-of", "status": "single-source"}, {"a": "orlov-fedor-1892", "b": "orlova-vera-1925", "type": "parent-of", "status": "single-source"}, {"a": "orlov-fedor-1892", "b": "orlova-agrafena-1895", "type": "spouse-of", "status": "single-source"}, {"a": "orlov-platon-1830", "b": "orlov-gavriil-1861", "type": "parent-of", "status": "hypothesis"}, {"a": "orlova-agrafena-1895", "b": "orlova-tatyana-1921", "type": "parent-of", "status": "single-source"}, {"a": "orlova-agrafena-1895", "b": "orlova-vera-1925", "type": "parent-of", "status": "single-source"}, {"a": "orlova-tatyana-1921", "b": "orlova-vera-1925", "type": "sibling-of", "status": "single-source"}, {"a": "smirnov-igor-1966", "b": "sokolova-olga-1965", "type": "spouse-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "sokolov-alexei-1910", "type": "parent-of", "status": "single-source"}, {"a": "titova-marfa-1888", "b": "sokolov-alexei-1910", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-alexei-1910", "b": "sokolov-ivan-1914", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-alexei-1910", "b": "sokolova-praskovya-1918", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-dmitriy-1968", "b": "sokolov-alexey-1996", "type": "parent-of", "status": "single-source"}, {"a": "volkova-elena-1970", "b": "sokolov-alexey-1996", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-alexey-1996", "b": "sokolova-darya-1999", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-alexey-1996", "b": "sokolov-maxim-2002", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-sergey-1940", "b": "sokolov-dmitriy-1968", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-dmitriy-1968", "b": "sokolova-darya-1999", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-dmitriy-1968", "b": "sokolov-maxim-2002", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-dmitriy-1968", "b": "volkova-elena-1970", "type": "spouse-of", "status": "single-source"}, {"a": "sokolov-dmitriy-1968", "b": "sokolova-olga-1965", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-nazar-1790", "b": "sokolov-efim-1822", "type": "parent-of", "status": "hypothesis"}, {"a": "sokolov-efim-1822", "b": "sokolov-grigoriy-1854", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-efim-1822", "b": "sokolov-trofim-1850", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-grigoriy-1854", "b": "sokolov-pavel-1886", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-grigoriy-1854", "b": "sokolov-yakov-1882", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-grigoriy-1854", "b": "sokolova-avdotya-1890", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-grigoriy-1854", "b": "sokolova-ulyana-1858", "type": "spouse-of", "status": "single-source"}, {"a": "sokolov-grigoriy-1854", "b": "sokolov-trofim-1850", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "sokolov-ivan-1914", "type": "parent-of", "status": "single-source"}, {"a": "titova-marfa-1888", "b": "sokolov-ivan-1914", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-ivan-1914", "b": "sokolov-sergey-1940", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-ivan-1914", "b": "sokolov-viktor-1938", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-ivan-1914", "b": "sokolova-galina-1946", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-ivan-1914", "b": "sokolova-praskovya-1918", "type": "sibling-of", "status": "single-source"}, {"a": "volkova-elena-1970", "b": "sokolov-maxim-2002", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-maxim-2002", "b": "sokolova-darya-1999", "type": "sibling-of", "status": "single-source"}, {"a": "sokolova-ulyana-1858", "b": "sokolov-pavel-1886", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "sokolova-praskovya-1918", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "titova-marfa-1888", "type": "spouse-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "sokolov-yakov-1882", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-pavel-1886", "b": "sokolova-avdotya-1890", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-sergey-1940", "b": "sokolova-olga-1965", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-sergey-1940", "b": "sokolov-viktor-1938", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-sergey-1940", "b": "sokolova-galina-1946", "type": "sibling-of", "status": "single-source"}, {"a": "sokolov-viktor-1938", "b": "sokolova-galina-1946", "type": "sibling-of", "status": "single-source"}, {"a": "sokolova-ulyana-1858", "b": "sokolov-yakov-1882", "type": "parent-of", "status": "single-source"}, {"a": "sokolov-yakov-1882", "b": "sokolova-avdotya-1890", "type": "sibling-of", "status": "single-source"}, {"a": "sokolova-ulyana-1858", "b": "sokolova-avdotya-1890", "type": "parent-of", "status": "single-source"}, {"a": "volkova-elena-1970", "b": "sokolova-darya-1999", "type": "parent-of", "status": "single-source"}, {"a": "titova-marfa-1888", "b": "sokolova-praskovya-1918", "type": "parent-of", "status": "single-source"}, {"a": "titov-kuzma-1858", "b": "titova-marfa-1888", "type": "parent-of", "status": "hypothesis"}, {"a": "volkov-ermolay-1825", "b": "volkov-andrey-1857", "type": "parent-of", "status": "single-source"}, {"a": "volkov-andrey-1857", "b": "volkov-semen-1889", "type": "parent-of", "status": "single-source"}, {"a": "volkov-andrey-1857", "b": "volkov-ignat-1885", "type": "parent-of", "status": "single-source"}, {"a": "volkov-andrey-1857", "b": "volkova-matrena-1860", "type": "spouse-of", "status": "single-source"}, {"a": "volkov-nikolay-1944", "b": "volkov-andrey-1974", "type": "parent-of", "status": "single-source"}, {"a": "volkov-andrey-1974", "b": "volkova-elena-1970", "type": "sibling-of", "status": "single-source"}, {"a": "volkov-demid-1794", "b": "volkov-ermolay-1825", "type": "parent-of", "status": "hypothesis"}, {"a": "volkov-semen-1889", "b": "volkov-grigoriy-1915", "type": "parent-of", "status": "single-source"}, {"a": "volkova-anastasiya-1892", "b": "volkov-grigoriy-1915", "type": "parent-of", "status": "single-source"}, {"a": "volkov-grigoriy-1915", "b": "volkov-petr-1918", "type": "sibling-of", "status": "single-source"}, {"a": "volkov-grigoriy-1915", "b": "volkova-zinaida-1922", "type": "sibling-of", "status": "single-source"}, {"a": "volkova-matrena-1860", "b": "volkov-ignat-1885", "type": "parent-of", "status": "single-source"}, {"a": "volkov-ignat-1885", "b": "volkov-semen-1889", "type": "sibling-of", "status": "single-source"}, {"a": "volkov-petr-1918", "b": "volkov-nikolay-1944", "type": "parent-of", "status": "single-source"}, {"a": "volkov-nikolay-1944", "b": "volkova-elena-1970", "type": "parent-of", "status": "single-source"}, {"a": "volkov-nikolay-1944", "b": "volkova-valentina-1941", "type": "sibling-of", "status": "single-source"}, {"a": "volkov-nikolay-1944", "b": "volkov-vladimir-1949", "type": "sibling-of", "status": "single-source"}, {"a": "volkov-semen-1889", "b": "volkov-petr-1918", "type": "parent-of", "status": "single-source"}, {"a": "volkova-anastasiya-1892", "b": "volkov-petr-1918", "type": "parent-of", "status": "single-source"}, {"a": "volkov-petr-1918", "b": "volkova-valentina-1941", "type": "parent-of", "status": "single-source"}, {"a": "volkov-petr-1918", "b": "volkov-vladimir-1949", "type": "parent-of", "status": "single-source"}, {"a": "volkov-petr-1918", "b": "volkova-zinaida-1922", "type": "sibling-of", "status": "single-source"}, {"a": "volkova-matrena-1860", "b": "volkov-semen-1889", "type": "parent-of", "status": "single-source"}, {"a": "volkov-semen-1889", "b": "volkova-zinaida-1922", "type": "parent-of", "status": "single-source"}, {"a": "volkov-semen-1889", "b": "volkova-anastasiya-1892", "type": "spouse-of", "status": "single-source"}, {"a": "volkov-vladimir-1949", "b": "volkova-valentina-1941", "type": "sibling-of", "status": "single-source"}, {"a": "volkova-anastasiya-1892", "b": "volkova-zinaida-1922", "type": "parent-of", "status": "single-source"}], "records": [{"id": "A-0001", "title": "Наградной лист (демо-скан, ограничен для рехостинга)", "ref": "ЦАМО (демо), Ф. 33, Оп. 686044, Д. 101", "date": "1944", "summary": "Демонстрационный архивный скан с redistributable: false. В локальном сайте виден, в --public заменяется на шифр и ссылку.", "img": "thumbs/demo_archive_extract_1944.jpg", "thumb": "thumbs/demo_archive_extract_1944.jpg", "cat": "archive"}, {"id": "A-0002", "title": "Выписка из метрической книги 1884 г. (демо)", "ref": "ГАВО Вологда (демо), Ф. 496, Оп. 19, Д. 312", "date": "18.01.1884 ст. ст.", "summary": "Демо-выписка из МК о крещении В. А. Морозова (redistributable: false).", "img": "thumbs/demo_metric_book_1884.jpg", "thumb": "thumbs/demo_metric_book_1884.jpg", "cat": "archive"}, {"id": "D-0001", "title": "Семейная памятная запись (демо, разрешена публикация)", "ref": "", "date": "1965", "summary": "Демонстрационный семейный документ с флагом redistributable: true — отображается и в --public сборке.", "img": "thumbs/demo_family_note_1965.jpg", "thumb": "thumbs/demo_family_note_1965.jpg", "cat": "family"}], "letters": [{"title": "1. Пример запроса в ЗАГС (расширенная справка)", "desc": "Шаблон заявления на справку «с иными сведениями» лежит в .agents/skills/genealogy-research/references/letter-templates.md", "href": "../.agents/skills/genealogy-research/references/letter-templates.md"}], "reports": []};
+function hexToRgb(hex) {
+  const clean = String(hex || '#5b6c88').replace('#', '').trim();
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '8').slice(0, 6);
+  const n = parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(hexA, hexB, t) {
+  const a = hexToRgb(hexA), b = hexToRgb(hexB);
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  return '#' + c.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+}
+
+const DEFAULT_PALETTE = ['#385a8a', '#b87429', '#3c7250', '#7a496b', '#4d7c8a', '#9c524b'];
+const BRANCH_KEYS = Object.keys(DATA.branches || {});
+const LIGHT_COLORS = { proband: '#1d1c19' };
+const LIGHT_SOFT   = { proband: '#d4d0c7' };
+const DARK_COLORS  = { proband: '#ece9e1' };
+const DARK_SOFT    = { proband: '#2b2d34' };
+BRANCH_KEYS.forEach((k, idx) => {
+  const base = (DATA.branches[k] && DATA.branches[k].color) || DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+  LIGHT_COLORS[k] = base;
+  LIGHT_SOFT[k]   = mixHex(base, '#f8f6f1', 0.72);
+  DARK_COLORS[k]  = mixHex(base, '#ffffff', 0.34);
+  DARK_SOFT[k]    = mixHex(base, '#16171a', 0.70);
+});
+if (BRANCH_KEYS.length) {
+  document.documentElement.style.setProperty('--accent', LIGHT_COLORS[BRANCH_KEYS[0]]);
+}
+
+const META = DATA.meta || {};
+const PROBAND_ID = META.proband || (DATA.persons[0] ? DATA.persons[0].id : '');
+const MIN_YEAR = META.minYear || 1800;
+const MAX_YEAR = META.maxYear || new Date().getFullYear();
+const TIME_MIN_YEAR = Math.floor((MIN_YEAR - 10) / 10) * 10;
+
+function isDark() {
+  return document.documentElement.dataset.theme === 'dark';
+}
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function branchColor(br) {
+  const pal = isDark() ? DARK_COLORS : LIGHT_COLORS;
+  return pal[br] || (isDark() ? '#9aa0ac' : '#555');
+}
+function softBranchColor(br) {
+  const pal = isDark() ? DARK_SOFT : LIGHT_SOFT;
+  return pal[br] || (isDark() ? '#2b2d34' : '#ddd');
+}
+function neutralStroke() { return isDark() ? '#7d828d' : '#6e737b'; }
+function neutralFill() { return isDark() ? '#262930' : '#e6e8ec'; }
+
+function applyStoredTheme() {
+  try {
+    const saved = localStorage.getItem('family-archive-theme');
+    if (saved === 'dark') document.documentElement.dataset.theme = 'dark';
+  } catch (e) {}
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = isDark() ? 'Бумага' : 'Графит';
+}
+function toggleTheme() {
+  const next = isDark() ? 'light' : 'dark';
+  if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('family-archive-theme', next); } catch (e) {}
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = next === 'dark' ? 'Бумага' : 'Графит';
+  renderLegend();
+  renderSearch(document.getElementById('search-input')?.value || '');
+  renderView(false);
+  if (state.view === 'places') renderSparkline();
+}
+
+function isNonBlood(p) {
+  return p.kinship === 'inlaw' || p.kinship === 'godparent';
+}
+function isSpine(p) {
+  return p.kinship === 'direct' || p.kinship === 'ancestor_hyp';
+}
+function nodeFill(p) {
+  if (isNonBlood(p)) return p.confirmed ? neutralFill() : cssVar('--bg');
+  if (!p.confirmed) return cssVar('--bg');
+  if (p.direct) return branchColor(p.branch);
+  return softBranchColor(p.branch);
+}
+function nodeStroke(p) {
+  if (isNonBlood(p)) return neutralStroke();
+  if (!p.confirmed) return branchColor(p.branch);
+  if (p.direct) return cssVar('--bg');
+  return branchColor(p.branch);
+}
+function nodeStrokeW(p) {
+  if (isNonBlood(p)) return 1.3;
+  if (!p.confirmed) return 1.5;
+  if (p.direct) return 1.45;
+  return 1.5;
+}
+function spineStrokeW(depth, direct, hyp) {
+  const byD = [0, 2.3, 2.0, 1.85, 1.7, 1.58, 1.5, 1.45, 1.4, 1.35, 1.32];
+  const base = byD[Math.min(depth || 1, byD.length - 1)];
+  if (hyp) return Math.max(1.25, base - 0.18);
+  return direct ? base : Math.max(1.3, base - 0.12);
+}
+
+const byId = Object.fromEntries(DATA.persons.map(p => [p.id, p]));
+const parentsOf = {}, childrenOf = {}, spousesOf = {}, siblingsOf = {};
+DATA.persons.forEach(p => { parentsOf[p.id]=[]; childrenOf[p.id]=[]; spousesOf[p.id]=[]; siblingsOf[p.id]=[]; });
+DATA.rels.forEach(r => {
+  if (r.type === 'parent-of') {
+    if (!parentsOf[r.b].includes(r.a)) parentsOf[r.b].push(r.a);
+    if (!childrenOf[r.a].includes(r.b)) childrenOf[r.a].push(r.b);
+  } else if (r.type === 'spouse-of') {
+    if (!spousesOf[r.a].includes(r.b)) spousesOf[r.a].push(r.b);
+    if (!spousesOf[r.b].includes(r.a)) spousesOf[r.b].push(r.a);
+  } else if (r.type === 'sibling-of') {
+    if (!siblingsOf[r.a].includes(r.b)) siblingsOf[r.a].push(r.b);
+    if (!siblingsOf[r.b].includes(r.a)) siblingsOf[r.b].push(r.a);
+  }
+});
+DATA.persons.forEach(p => {
+  const ch = childrenOf[p.id];
+  if (ch && ch.length > 1) {
+    for (let i = 0; i < ch.length; i++) {
+      for (let j = i + 1; j < ch.length; j++) {
+        if (!siblingsOf[ch[i]].includes(ch[j])) siblingsOf[ch[i]].push(ch[j]);
+        if (!siblingsOf[ch[j]].includes(ch[i])) siblingsOf[ch[j]].push(ch[i]);
+      }
+    }
+  }
+});
+
+// Build full D3 hierarchy (used for lineage tracing, timeline order & morphing)
+const stratify = d3.stratify().id(d => d.id).parentId(d => d.treeParent);
+const root = stratify(DATA.persons);
+const brRank = Object.fromEntries(BRANCH_KEYS.map((k, i) => [k, i]));
+brRank.proband = BRANCH_KEYS.length;
+root.sort((a, b) => ((brRank[a.data.branch] ?? 99) - (brRank[b.data.branch] ?? 99)) || ((a.data.birth || 9999) - (b.data.birth || 9999)));
+
+// Build ANCESTOR SPINE hierarchy (direct ancestors + hypothesized direct ancestors)
+const spinePersons = DATA.persons.filter(isSpine);
+const spineRoot = stratify(spinePersons);
+spineRoot.sort((a, b) => (brRank[a.data.branch] - brRank[b.data.branch]) || (a.data.birth - b.data.birth));
+const spineNodeById = Object.fromEntries(spineRoot.descendants().map(n => [n.id, n]));
+const spineIdSet = new Set(spinePersons.map(p => p.id));
+
+// Group blood siblings cleanly by parent/anchor (supporting multi-level nested siblings too)
+const inwardSibsByParent = {};
+const sameRingSibsByAnchor = {};
+const nestedSibsByParent = {};
+DATA.persons.forEach(p => {
+  if (p.kinship !== 'sibling') return;
+  if (!spineIdSet.has(p.treeParent)) {
+    (nestedSibsByParent[p.treeParent] = nestedSibsByParent[p.treeParent] || []).push(p);
+  } else if (p.sibMode === 'sameRing') {
+    (sameRingSibsByAnchor[p.treeParent] = sameRingSibsByAnchor[p.treeParent] || []).push(p);
+  } else {
+    (inwardSibsByParent[p.treeParent] = inwardSibsByParent[p.treeParent] || []).push(p);
+  }
+});
+Object.values(inwardSibsByParent).forEach(arr => arr.sort((a, b) => a.birth - b.birth));
+Object.values(sameRingSibsByAnchor).forEach(arr => arr.sort((a, b) => a.birth - b.birth));
+Object.values(nestedSibsByParent).forEach(arr => arr.sort((a, b) => a.birth - b.birth));
+
+const state = {
+  view: 'family',
+  focusId: PROBAND_ID,
+  group: 'all',
+  treeScope: 'blood',
+  branchFilter: null,
+  placeYear: MAX_YEAR,
+  playing: false,
+  timer: null,
+  map: null,
+  mapReady: false,
+  pinnedId: null,
+  selectedId: null,
+  zoomK: 1,
+};
+
+const stageEl = document.getElementById('stage');
+const svg = d3.select('#stage');
+const gRoot = svg.append('g').attr('class', 'root-cam');
+const gBg = gRoot.append('g').attr('class', 'bg-layer');
+const gLinks = gRoot.append('g').attr('class', 'links-layer');
+const gHalos = gRoot.append('g').attr('class', 'halos-layer').style('pointer-events', 'none');
+const gNodes = gRoot.append('g').attr('class', 'nodes-layer');
+const gLabels = gRoot.append('g').attr('class', 'labels-layer');
+const gHoverLabels = gRoot.append('g').attr('class', 'hover-labels-layer').style('pointer-events', 'none');
+
+svg.on('click', () => {
+  if (state.selectedId) closeDrawers();
+});
+
+// Collect all hidden collateral siblings/children attached under a spine node (recursively including nested descendants)
+function getCollateralSibsOf(pid) {
+  const res = [];
+  const seen = new Set();
+  const stack = [
+    ...(inwardSibsByParent[pid] || []),
+    ...(sameRingSibsByAnchor[pid] || []),
+  ];
+  while (stack.length) {
+    const s = stack.pop();
+    if (!s || seen.has(s.id)) continue;
+    seen.add(s.id);
+    res.push(s);
+    (nestedSibsByParent[s.id] || []).forEach(k => stack.push(k));
+  }
+  return res;
+}
+
+// Resolve a person to their visible spine ancestor on the radial tree (for highlighting when a sibling is open in the drawer)
+function spineAnchorFor(pid) {
+  let cur = pid;
+  while (cur && !spineIdSet.has(cur)) cur = byId[cur]?.treeParent;
+  return cur || null;
+}
+
+function updateZoomLabels(k) {
+  state.zoomK = k || 1;
+  const resetBtn = document.getElementById('tc-zoom-reset');
+  if (resetBtn) resetBtn.textContent = `${Math.round(state.zoomK * 100)}%`;
+}
+
+function zoomTreeBy(factor) {
+  svg.transition().duration(260).call(zoom.scaleBy, factor);
+}
+
+function resetTreeZoom() {
+  svg.transition().duration(320).call(zoom.transform, d3.zoomIdentity);
+}
+
+const zoom = d3.zoom().scaleExtent([0.55, 6]).on('zoom', ev => {
+  if (state.view === 'tree' || state.view === 'family' || (state.view === 'places' && !state.mapReady)) {
+    gRoot.attr('transform', ev.transform);
+    updateZoomLabels(ev.transform.k);
+  }
+});
+svg.call(zoom);
+
+function stageSize() {
+  const r = document.getElementById('stage-wrap').getBoundingClientRect();
+  return { w: Math.max(640, r.width), h: Math.max(460, r.height) };
+}
+
+function effectiveTreeScope() {
+  if (state.group === 'direct') return 'direct';
+  if (state.treeScope === 'all') return 'all';
+  if (state.group !== 'all') {
+    const hasNonBlood = DATA.persons.some(p => isNonBlood(p) && p.groups.includes(state.group));
+    if (hasNonBlood) return 'all';
+  }
+  return state.treeScope;
+}
+
+function getActiveSet() {
+  const active = new Set();
+  const scope = state.view === 'tree' ? effectiveTreeScope() : 'all';
+  root.descendants().forEach(n => {
+    const p = n.data;
+    if (state.view === 'tree') {
+      if (scope === 'direct' && !p.direct) return;
+      if (scope === 'blood' && isNonBlood(p)) return;
+    }
+    const okG = state.group === 'all' || p.groups.includes(state.group);
+    const okB = !state.branchFilter || p.branch === state.branchFilter || p.id === PROBAND_ID;
+    if (okG && okB) {
+      active.add(p.id);
+      if (state.group !== 'all') {
+        let cur = n.parent;
+        while (cur) { active.add(cur.id); cur = cur.parent; }
+      }
+    }
+  });
+  return active;
+}
+
+// Initialize MapLibre GL + OpenFreeMap Positron map
+function initMap() {
+  if (state.map || typeof maplibregl === 'undefined') return;
+  try {
+    const pts = DATA.persons.filter(hasMapPoint);
+    let initCenter = [48.5, 54.0], initZoom = 3.5;
+    if (pts.length) {
+      const avgLon = d3.mean(pts, p => p.lon);
+      const avgLat = d3.mean(pts, p => p.lat);
+      const span = Math.max(
+        (d3.max(pts, p => p.lon) - d3.min(pts, p => p.lon)) || 0,
+        (d3.max(pts, p => p.lat) - d3.min(pts, p => p.lat)) || 0
+      );
+      initCenter = [avgLon, avgLat];
+      initZoom = span < 2 ? 7.0 : (span < 8 ? 5.2 : (span < 20 ? 4.2 : 3.3));
+    }
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/positron',
+      center: initCenter,
+      zoom: initZoom,
+      attributionControl: true,
+    });
+    const stripBorders = () => {
+      const style = map.getStyle();
+      if (!style || !style.layers) return;
+      for (const layer of style.layers) {
+        if (layer['source-layer'] === 'boundary' || /boundary|border/i.test(layer.id)) {
+          if (map.getLayer(layer.id)) map.removeLayer(layer.id);
+        }
+      }
+    };
+    map.on('style.load', stripBorders);
+    map.on('load', () => {
+      stripBorders();
+      state.mapReady = true;
+      if (state.view === 'places') {
+        stageEl.classList.add('pass-through');
+        svg.call(zoom.transform, d3.zoomIdentity);
+        gBg.selectAll('*').remove();
+        updatePlacesProjection();
+      }
+    });
+    map.on('move', () => { if (state.view === 'places' && state.mapReady) updatePlacesProjection(); });
+    map.on('zoom', () => { if (state.view === 'places' && state.mapReady) updatePlacesProjection(); });
+
+    const canvas = map.getCanvasContainer();
+    let lastDown = 0, dblDrag = false, dblMoved = false, dblX = 0, dblY = 0;
+    canvas.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0) return;
+      const now = performance.now();
+      if (now - lastDown < 400) {
+        dblDrag = true; dblMoved = false;
+        dblX = ev.clientX; dblY = ev.clientY;
+        lastDown = 0;
+      } else {
+        lastDown = now;
+      }
+    }, true);
+    window.addEventListener('pointermove', ev => {
+      if (!dblDrag) return;
+      if (Math.hypot(ev.clientX - dblX, ev.clientY - dblY) > 4) {
+        if (!dblMoved) {
+          dblMoved = true;
+          map.doubleClickZoom.disable();
+        }
+      }
+    }, true);
+    window.addEventListener('pointerup', () => {
+      if (dblDrag && dblMoved) {
+        setTimeout(() => map.doubleClickZoom.enable(), 120);
+      }
+      dblDrag = false; dblMoved = false;
+    }, true);
+
+    state.map = map;
+  } catch (err) {
+    console.warn('MapLibre fallback:', err);
+  }
+}
+
+function fallbackGeo(lat, lon, w, h) {
+  let xn = lon <= 68 ? (lon - 20) / 56 : 0.857 + ((lon - 68) / 82) * 0.143;
+  let yn = (64 - lat) / 24;
+  return { x: 70 + xn * (w - 140), y: 40 + yn * (h - 130) };
+}
+
+function geoToScreen(lat, lon, w, h) {
+  if (state.map && state.mapReady) {
+    const pt = state.map.project([lon, lat]);
+    return { x: pt.x, y: pt.y };
+  }
+  return fallbackGeo(lat, lon, w, h);
+}
+
+// Foliage-first non-linear ring fractions:
+// Tiny compact inner hub (d=0..2 takes only 11.8% of R = 1.4% of area);
+// Widest radial bands at d=3..6 where 82 of 90 blood siblings bloom; clean distinct rings out to d=10 (XI gen)!
+const BASE_RING_FRACS = [0, 0.056, 0.118, 0.252, 0.412, 0.558, 0.678, 0.770, 0.852, 0.928, 1.0];
+const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
+let lastTreeMeta = { R: 220, cx: 400, cy: 300, islands: [], ringRadii: [], familyRows: [], branchSectors: [], spineSpans: {} };
+let lastPos = {};
+
+function buildRingFracs(maxDepth) {
+  const md = Math.max(3, maxDepth || 10);
+  const arr = BASE_RING_FRACS.slice(0, Math.min(md + 1, BASE_RING_FRACS.length));
+  while (arr.length <= md) {
+    arr.push(arr[arr.length - 1] + 0.082);
+  }
+  const top = arr[md] || 1;
+  return arr.map(v => v / top);
+}
+
+// Clean short label for outer perimeter / inner-leaf callouts
+function shortPerimeterLabel(p) {
+  let clean = (p.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\[[^\]]*\]/g, '').trim();
+  const parts = clean.split(/\s+/);
+  const isPatr = parts.length >= 2 && /(ович|евич|ич|овна|евна|ична|инична)$/i.test(parts[1]);
+  const labelName = parts.length >= 2 ? (isPatr ? `${parts[0]} ${parts[1]}` : `${parts[1]} ${parts[0]}`) : clean;
+  let yr = '';
+  if (p.birth) {
+    const approx = (p.lifespan && (p.lifespan.includes('~') || p.lifespan.includes('ок.'))) ? '~' : '';
+    yr = `${approx}${p.birth}`;
+  }
+  return yr ? `${labelName} · ${yr}` : labelName;
+}
+
+// Ultra-compact given-name label for zoomed-in sibling leaves & hover spotlights
+function shortGivenLabel(p) {
+  let clean = (p.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\[[^\]]*\]/g, '').trim();
+  const parts = clean.split(/\s+/);
+  const first = parts.length >= 2 ? parts[1] : parts[0];
+  let yr = '';
+  if (p.birth) {
+    const approx = (p.lifespan && (p.lifespan.includes('~') || p.lifespan.includes('ок.'))) ? '~' : '';
+    yr = `${approx}${p.birth}`;
+  }
+  return yr ? `${first} · ${yr}` : first;
+}
+
+// Build a crisp architectural callout leader from a specific node to an outside label:
+// - Enters/exits the target node strictly at 90° (along its radial normal, guaranteed clear inside its leaf wedge)
+// - Exits the disk rim cleanly and bends at an exact 45° chamfer (or 0°/90° horizontal when aligned) outside the disk!
+function buildCalloutLeader(nodePt, ang, cx, cy, R, lx, ly, isLeft) {
+  const dirX = isLeft ? -1 : 1;
+  const startOff = Math.max(nodePt.h || 6, 6) * 0.55 + 2.5;
+  const sx = nodePt.x + Math.cos(ang) * startOff;
+  const sy = nodePt.y + Math.sin(ang) * startOff;
+  const ax = lx + (isLeft ? 5 : -5);
+
+  // Exit radially out past the outer circle (90° entry into node)
+  let rExit = R + 10;
+  let rx = cx + Math.cos(ang) * rExit;
+  let ry = cy + Math.sin(ang) * rExit;
+
+  const dy = ly - ry;
+  const absDy = Math.abs(dy);
+
+  // Already horizontally aligned: pure radial 90° + horizontal shelf
+  if (absDy < 1.5) {
+    return `M${sx.toFixed(1)},${sy.toFixed(1)} L${rx.toFixed(1)},${ry.toFixed(1)} L${ax.toFixed(1)},${ly.toFixed(1)}`;
+  }
+
+  // Try exact 45° outward chamfer from rim to label's horizontal shelf
+  let ex = rx + dirX * absDy;
+  const ey = ly;
+
+  // Ensure the 45° segment stays strictly outside the disk (never cutting across the circle near 12/6 o'clock)
+  const midX = (rx + ex) / 2;
+  const midY = (ry + ey) / 2;
+  if (Math.hypot(midX - cx, midY - cy) < R + 8) {
+    // Compute safe outer clearance X at height ly, step horizontally outward to a clear 45° knee
+    const cDy = Math.abs(ly - cy);
+    const clearX = cDy < (R + 13)
+      ? cx + dirX * Math.sqrt((R + 13) * (R + 13) - cDy * cDy)
+      : rx + dirX * 10;
+    const kneeX = isLeft ? Math.min(rx - 6, clearX + absDy) : Math.max(rx + 6, clearX - absDy);
+    const end45X = kneeX + dirX * absDy;
+    const safeEnd45X = isLeft ? Math.max(ax, end45X) : Math.min(ax, end45X);
+    if (isLeft ? (kneeX < rx - 2) : (kneeX > rx + 2)) {
+      return `M${sx.toFixed(1)},${sy.toFixed(1)} L${rx.toFixed(1)},${ry.toFixed(1)} L${kneeX.toFixed(1)},${ry.toFixed(1)} L${safeEnd45X.toFixed(1)},${ey.toFixed(1)} L${ax.toFixed(1)},${ly.toFixed(1)}`;
+    }
+  }
+
+  // If 45° chamfer overshoots the label anchor horizontally, land cleanly at ax (still crisp radial-90° + diagonal/45° shelf)
+  if (isLeft ? (ex < ax) : (ex > ax)) {
+    // Check if pulling rim exit slightly inward/outward doesn't clip; otherwise go radial -> 45° knee -> ax
+    return `M${sx.toFixed(1)},${sy.toFixed(1)} L${rx.toFixed(1)},${ry.toFixed(1)} L${ax.toFixed(1)},${ly.toFixed(1)}`;
+  }
+
+  return `M${sx.toFixed(1)},${sy.toFixed(1)} L${rx.toFixed(1)},${ry.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${ax.toFixed(1)},${ly.toFixed(1)}`;
+}
+
+function subtreeMaxDepth(n) {
+  if (!n.children || !n.children.length) return n.depth;
+  return d3.max(n.children, subtreeMaxDepth);
+}
+
+function countNestedSibs(id) {
+  let tot = 0;
+  const direct = [...(inwardSibsByParent[id] || []), ...(sameRingSibsByAnchor[id] || [])];
+  const stack = [...direct];
+  while (stack.length) {
+    const s = stack.pop();
+    const kids = nestedSibsByParent[s.id] || [];
+    tot += kids.length;
+    kids.forEach(k => stack.push(k));
+  }
+  return tot;
+}
+
+// Compute foliage weight: keep a light reserve for parents with big hidden families so click-to-bloom always has room
+function nodeFoliageWeight(n, includeSibs) {
+  const ch = n.children || [];
+  const ownSibs = includeSibs ? getCollateralSibsOf(n.id).length : 0;
+  const sibFactor = n.depth <= 3 ? 0.16 : (n.depth <= 5 ? 0.13 : 0.09);
+  const sibW = ownSibs * sibFactor;
+  if (!ch.length) return Math.max(1.0, 0.90 + sibW);
+  const chW = d3.sum(ch, c => nodeFoliageWeight(c, includeSibs));
+  return Math.max(chW, 0.95 + sibW);
+}
+
+function getCoreLineage() {
+  const pNode = spineNodeById[PROBAND_ID];
+  const pChildren = (pNode && pNode.children) ? pNode.children.slice() : [];
+  let fatherNode = pChildren.find(c => c.data.sex === 'M') || pChildren[0] || null;
+  let motherNode = pChildren.find(c => c !== fatherNode && c.data.sex === 'F') || pChildren.find(c => c !== fatherNode) || null;
+  const sortGp = arr => arr.slice().sort((a, b) => {
+    const sm = (a.data.sex === 'M' ? 0 : 1) - (b.data.sex === 'M' ? 0 : 1);
+    return sm || ((brRank[a.data.branch] ?? 99) - (brRank[b.data.branch] ?? 99));
+  });
+  const patGps = fatherNode ? sortGp(fatherNode.children || []) : [];
+  const matGps = motherNode ? sortGp(motherNode.children || []) : [];
+  return { pNode, fatherNode, motherNode, patGps, matGps, allGps: [...patGps, ...matGps] };
+}
+
+function getTimelineCalloutSet() {
+  const set = new Set();
+  if (PROBAND_ID) set.add(PROBAND_ID);
+  const directSorted = DATA.persons
+    .filter(p => p.direct || p.id === PROBAND_ID)
+    .sort((a, b) => ((a.birth || 9999) - (b.birth || 9999)));
+  const maxCallouts = 22;
+  const core = getCoreLineage();
+  [core.fatherNode, core.motherNode, ...core.allGps].forEach(n => { if (n) set.add(n.id); });
+  for (const p of directSorted) {
+    if (set.size >= maxCallouts) break;
+    set.add(p.id);
+  }
+  return set;
+}
+
+// Orient deeper sub-branches nicely inside each radial quadrant
+function sortRadialChildren(node, sideDir) {
+  const ch = (node.children || []).slice();
+  if (ch.length <= 1) return ch;
+  if (sideDir === 'asc') {
+    ch.sort((a, b) => (subtreeMaxDepth(a) - subtreeMaxDepth(b)) || ((a.data.birth || 0) - (b.data.birth || 0)));
+  } else if (sideDir === 'desc') {
+    ch.sort((a, b) => (subtreeMaxDepth(b) - subtreeMaxDepth(a)) || ((a.data.birth || 0) - (b.data.birth || 0)));
+  } else {
+    ch.sort((a, b) => ((a.data.birth || 0) - (b.data.birth || 0)));
+  }
+  return ch;
+}
+
+// Assign balanced angles inside a sector [a0, a1] proportionally to foliage weight, saving each node's span
+function assignSectorAngles(node, a0, a1, outAngles, outSpans, includeSibs, branch) {
+  outSpans[node.id] = [a0, a1];
+  const ch = sortRadialChildren(node, branch);
+  if (!ch.length) {
+    outAngles[node.id] = (a0 + a1) / 2;
+    return;
+  }
+  const weights = ch.map(c => nodeFoliageWeight(c, includeSibs));
+  const totalW = d3.sum(weights) || 1;
+  let cur = a0;
+  ch.forEach((c, i) => {
+    const span = (a1 - a0) * (weights[i] / totalW);
+    assignSectorAngles(c, cur, cur + span, outAngles, outSpans, includeSibs, branch);
+    cur += span;
+  });
+  const childAngs = ch.map(c => outAngles[c.id]);
+  outAngles[node.id] = (d3.min(childAngs) + d3.max(childAngs)) / 2;
+}
+
+function computeViewCoords(view) {
+  const { w, h } = stageSize();
+  const pos = {};
+
+  if (view === 'family') {
+    // Unified generation strata across all 4 branches
+    const yFocus = h - 186;
+    const yParents = h - 246;
+    const yGrand = h - 308;
+    const crownTop = 34;
+    const globalMaxD = Math.max(5, d3.max(spineRoot.descendants(), d => d.depth) || 6);
+    const stepY = (yGrand - crownTop) / (globalMaxD - 2);
+    const depthY = d => {
+      if (d === 0) return yFocus;
+      if (d === 1) return yParents;
+      return yGrand - (d - 2) * stepY;
+    };
+    lastTreeMeta.familyRows = [];
+    for (let d = 2; d <= globalMaxD; d++) {
+      lastTreeMeta.familyRows.push({ depth: d, y: depthY(d) });
+    }
+
+    const core = getCoreLineage();
+    if (PROBAND_ID) {
+      pos[PROBAND_ID] = { x: w / 2, y: yFocus, w: 18, h: 7.5, rot: 0, op: 1, rx: 3.75 };
+      const pSibs = (sameRingSibsByAnchor[PROBAND_ID] || []).concat(inwardSibsByParent[PROBAND_ID] || []);
+      pSibs.forEach((s, idx) => {
+        pos[s.id] = { x: w / 2 + 28 + idx * 14, y: yFocus, w: 7.2, h: 7.2, rot: 0, op: 0.78, rx: 3.6 };
+      });
+    }
+
+    const pLeft = core.motherNode ? w * 0.295 : w * 0.5;
+    const pRight = core.fatherNode ? w * 0.705 : w * 0.5;
+    if (core.fatherNode) {
+      pos[core.fatherNode.id] = { x: pLeft, y: yParents, w: 16, h: 6.5, rot: 0, op: 1, rx: 3.25 };
+    }
+    if (core.motherNode) {
+      pos[core.motherNode.id] = { x: pRight, y: yParents, w: 16, h: 6.5, rot: 0, op: 1, rx: 3.25 };
+    }
+
+    const gpNodes = core.allGps;
+    const padX = Math.max(44, w * 0.055);
+    const colCount = Math.max(1, gpNodes.length);
+    const colW = (w - padX * 2) / colCount;
+
+    gpNodes.forEach((gpNode, idx) => {
+      const gpId = gpNode.id;
+      const cx = padX + colW * (idx + 0.5);
+      pos[gpId] = { x: cx, y: yGrand, w: 15, h: 6.2, rot: 0, op: 1, rx: 3.1 };
+      if (!gpNode.children || !gpNode.children.length) return;
+
+      const subTree = d3.tree().size([Math.max(40, colW - 34), 100])
+        .separation((a, b) => (a.parent === b.parent ? 1.15 : 1.45));
+      const subRoot = gpNode.copy();
+      subTree(subRoot);
+
+      subRoot.descendants().forEach(sn => {
+        const sid = sn.data.id;
+        if (sid === gpId) return;
+        const absDepth = sn.depth + 2;
+        const gx = (padX + colW * idx + 17) + sn.x;
+        const gy = depthY(absDepth);
+        const bw = sn.data.direct ? (absDepth <= 3 ? 14 : 12.5) : 11;
+        const bh = sn.data.direct ? (absDepth <= 3 ? 5.6 : 5.0) : 4.5;
+        pos[sid] = { x: gx, y: gy, w: bw, h: bh, rot: 0, op: 1, rx: bh / 2 };
+      });
+    });
+
+    Object.entries(inwardSibsByParent).forEach(([parId, sibs]) => {
+      const pp = pos[parId];
+      if (!pp) return;
+      const k = sibs.length;
+      sibs.forEach((s, i) => {
+        if (pos[s.id]) return;
+        const row = (k >= 5 && i >= 3) ? 1 : 0;
+        const cols = (k >= 5) ? (row === 0 ? 3 : k - 3) : k;
+        const ci = (k >= 5 && row === 1) ? (i - 3) : i;
+        const dx = (ci - (cols - 1) / 2) * 9.5;
+        const dy = 13 + row * 9;
+        pos[s.id] = { x: pp.x + dx, y: pp.y + dy, w: 6.4, h: 6.4, rot: 0, op: 0.78, rx: 3.2 };
+      });
+    });
+    Object.entries(sameRingSibsByAnchor).forEach(([ancId, sibs]) => {
+      const ap = pos[ancId];
+      if (!ap) return;
+      sibs.forEach((s, i) => {
+        if (pos[s.id]) return;
+        pos[s.id] = { x: ap.x + (i + 1) * 10, y: ap.y + 1, w: 6.2, h: 6.2, rot: 0, op: 0.72, rx: 3.1 };
+      });
+    });
+    for (let pass = 0; pass < 3; pass++) {
+      Object.entries(nestedSibsByParent).forEach(([ancId, sibs]) => {
+        const ap = pos[ancId];
+        if (!ap) return;
+        sibs.forEach((s, i) => {
+          if (pos[s.id]) return;
+          pos[s.id] = { x: ap.x + (i + 0.5) * 9, y: ap.y + 11, w: 5.8, h: 5.8, rot: 0, op: 0.65, rx: 2.9 };
+        });
+      });
+    }
+
+    const showNonBloodInFamily = state.group !== 'all' && DATA.persons.some(p => isNonBlood(p) && p.groups.includes(state.group));
+    DATA.persons.forEach(p => {
+      if (!pos[p.id]) {
+        const parPos = pos[p.treeParent] || { x: w - 40, y: h - 220 };
+        pos[p.id] = {
+          x: Math.min(w - 24, Math.max(24, parPos.x + 18)),
+          y: Math.min(h - 60, Math.max(28, parPos.y + 10)),
+          w: 7, h: 7, rot: 45,
+          op: showNonBloodInFamily ? 0.88 : 0,
+          rx: 1.4,
+        };
+      }
+    });
+
+  } else if (view === 'tree') {
+    const scope = effectiveTreeScope();
+    const includeSibs = scope !== 'direct';
+    const topSpace = 18;
+    const botSpace = 18;
+    const availH = h - topSpace - botSpace;
+    const labelReserve = scope === 'all'
+      ? Math.min(220, Math.max(170, w * 0.175))
+      : (w >= 1100 ? 196 : (w >= 860 ? 168 : 124));
+    const availW = Math.max(280, w - labelReserve * 2);
+    const R = Math.max(150, Math.min(availW * 0.485, availH * 0.468));
+    const cx = w / 2;
+    const cy = topSpace + availH / 2;
+
+    // Dynamically cover ALL spine generations (I..XI) without crushing outer generations together!
+    const maxSpineDepth = d3.max(spineRoot.descendants(), n => n.depth) || 10;
+    const ringFracs = buildRingFracs(maxSpineDepth);
+    const ringRadii = ringFracs.map(f => f * R);
+
+    const core = getCoreLineage();
+    const DEG = Math.PI / 180;
+    const gapTop = 12, gapBot = 10, gapSide = 7;
+    const angles = {};
+    if (PROBAND_ID) angles[PROBAND_ID] = 0;
+    const spineSpans = {};
+    const branchSectors = [];
+
+    function layoutHalf(gpList, startDeg, endDeg, isRight) {
+      if (!gpList.length) return [startDeg * DEG, endDeg * DEG];
+      const totalGap = gapSide * Math.max(0, gpList.length - 1);
+      const budget = (endDeg - startDeg) - totalGap;
+      const weights = gpList.map(n => Math.max(1, nodeFoliageWeight(n, includeSibs)));
+      const sumW = d3.sum(weights) || 1;
+      let curDeg = startDeg;
+      gpList.forEach((n, idx) => {
+        const rawSpan = budget * (weights[idx] / sumW);
+        const minSpan = Math.min(48, budget / gpList.length);
+        const spanDeg = gpList.length === 1 ? budget : Math.max(minSpan, rawSpan);
+        const a0 = curDeg * DEG;
+        const a1 = (curDeg + spanDeg) * DEG;
+        const dir = isRight ? (idx === 0 ? 'neutral' : 'desc') : (idx === 0 ? 'asc' : 'neutral');
+        assignSectorAngles(n, a0, a1, angles, spineSpans, includeSibs, dir);
+        branchSectors.push({ id: n.id, branch: n.data.branch, a0, a1, mid: (a0 + a1) / 2 });
+        curDeg += spanDeg + gapSide;
+      });
+      return [startDeg * DEG, endDeg * DEG];
+    }
+
+    if (core.matGps.length || core.patGps.length) {
+      const rightSpan = layoutHalf(core.matGps, -90 + gapTop / 2, 90 - gapBot / 2, true);
+      const leftSpan = layoutHalf(core.patGps.slice().reverse(), 90 + gapBot / 2, 270 - gapTop / 2, false);
+      if (core.motherNode) {
+        angles[core.motherNode.id] = 0;
+        spineSpans[core.motherNode.id] = rightSpan;
+      }
+      if (core.fatherNode) {
+        angles[core.fatherNode.id] = Math.PI;
+        spineSpans[core.fatherNode.id] = leftSpan;
+      }
+    } else if (spineRoot && spineRoot.children && spineRoot.children.length) {
+      assignSectorAngles(spineRoot, -Math.PI, Math.PI, angles, spineSpans, includeSibs, 'neutral');
+    }
+
+    lastTreeMeta = { R, cx, cy, ringRadii, islands: [], familyRows: [], branchSectors, spineSpans, rimLabeledIds: new Set() };
+
+    const spinePos = {};
+    spineRoot.descendants().forEach(n => {
+      const nid = n.data.id;
+      const ang = angles[nid] !== undefined ? angles[nid] : (angles[n.parent?.id] || 0);
+      const r = ringRadii[Math.min(n.depth, ringRadii.length - 1)];
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      const deg = (ang * 180 / Math.PI) + 90;
+      const isDirect = n.data.direct;
+      const colCnt = includeSibs ? getCollateralSibsOf(nid).length : 0;
+      // Scale capsule weight visibly with hidden sibling count ("чем больше — тем жирнее")
+      const weightGrow = colCnt > 0 ? Math.min(1, Math.sqrt(colCnt) / 3.0) : 0;
+      const baseBw = n.depth === 0 ? 9.5
+        : (n.depth <= 2 ? (n.depth === 1 ? 11 : 12)
+          : (isDirect ? (n.depth <= 5 ? 13.0 : (n.depth <= 7 ? 12.0 : 11.2)) : 11.0));
+      const baseBh = n.depth === 0 ? 9.5
+        : (n.depth <= 2 ? 4.8
+          : (isDirect ? (n.depth <= 5 ? 5.2 : 4.8) : 4.6));
+      const bw = n.depth === 0 ? (baseBw + weightGrow * 3.0) : (baseBw + weightGrow * 7.2);
+      const bh = n.depth === 0 ? (baseBh + weightGrow * 3.0) : (baseBh + weightGrow * 5.6);
+      const item = {
+        x, y, r, ang, depth: n.depth,
+        w: bw, h: bh,
+        rot: n.depth === 0 ? 0 : deg,
+        op: 1,
+        rx: n.depth === 0 ? (bw / 2) : (bh / 2),
+        colCnt,
+      };
+      spinePos[nid] = item;
+      pos[nid] = item;
+    });
+
+    // Siblings are represented via weighted ancestor halos and shown in the right drawer (not drawn as dots on the main circle)
+    DATA.persons.forEach(p => {
+      if (p.kinship !== 'sibling') return;
+      const anc = spinePos[spineAnchorFor(p.id)] || { x: cx, y: cy, r: 0, ang: 0 };
+      pos[p.id] = { x: anc.x, y: anc.y, r: anc.r, ang: anc.ang, w: 6, h: 6, rot: 0, op: 0, rx: 3 };
+    });
+
+    const showIslands = scope === 'all';
+    const islandSpecs = {
+      inlaws:     { title: 'Свойственники', sub: 'связанные семьи', side: 'right', prefY: 0.72 },
+      godparents: { title: 'Крёстные и свидетели', sub: 'восприемники и поручители', side: 'left', prefY: 0.82 },
+    };
+    const groupedNonBlood = {};
+    DATA.persons.filter(isNonBlood).forEach(p => {
+      const key = p.island || (p.kinship === 'godparent' ? 'godparents' : 'inlaws');
+      if (!islandSpecs[key]) {
+        islandSpecs[key] = { title: key, sub: 'связанная ветвь', side: 'right', prefY: 0.45 };
+      }
+      if (!groupedNonBlood[key]) groupedNonBlood[key] = [];
+      groupedNonBlood[key].push(p);
+    });
+
+    const boxW = Math.min(208, Math.max(156, labelReserve + 12));
+    Object.entries(groupedNonBlood).forEach(([key, members]) => {
+      if (!members.length) return;
+      const spec = islandSpecs[key];
+      const cols = members.length <= 2 ? members.length : (members.length <= 4 ? 2 : 3);
+      const rows = Math.ceil(members.length / cols);
+      const boxH = 38 + rows * 34;
+      const bx = spec.side === 'left'
+        ? Math.max(12, Math.min(cx - R - boxW - 14, 18))
+        : Math.min(w - boxW - 12, Math.max(cx + R + 14, w - boxW - 18));
+      const minTop = spec.side === 'right' ? 128 : (topSpace + 12);
+      const by = Math.max(minTop, Math.min(h - boxH - 52, topSpace + availH * spec.prefY - boxH / 2));
+      if (showIslands) {
+        lastTreeMeta.islands.push({ id: key, title: spec.title, sub: spec.sub, x: bx, y: by, w: boxW, h: boxH, members });
+      }
+      members.forEach((m, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const mx = bx + (boxW / (cols + 1)) * (col + 1);
+        const my = by + 46 + row * 34;
+        pos[m.id] = {
+          x: mx, y: my,
+          w: 7.6, h: 7.6, rot: 45,
+          op: showIslands ? 0.94 : 0,
+          rx: 1.4,
+          islandNode: true,
+        };
+      });
+    });
+
+    DATA.persons.forEach(p => {
+      if (!pos[p.id]) pos[p.id] = { x: cx, y: cy, w: 6, h: 6, rot: 0, op: 0, rx: 3 };
+    });
+
+  } else if (view === 'time') {
+    const leftPad = 36, rightLabelSpace = Math.min(215, Math.max(175, w * 0.24));
+    const x0 = leftPad, x1 = w - rightLabelSpace;
+    const xScale = d3.scaleLinear().domain([TIME_MIN_YEAR, MAX_YEAR]).range([x0, x1]).clamp(true);
+
+    const ordered = [];
+    function collect(n) {
+      if (!n) return;
+      ordered.push(n);
+      if (n.children) n.children.forEach(collect);
+    }
+    const core = getCoreLineage();
+    const fatherNode = core.fatherNode ? (root.children || []).find(c => c.id === core.fatherNode.id) : null;
+    const motherNode = core.motherNode ? (root.children || []).find(c => c.id === core.motherNode.id) : null;
+    const pat = [];
+    function collectPost(n, arr) {
+      if (!n) return;
+      if (n.children) n.children.forEach(c => collectPost(c, arr));
+      arr.push(n);
+    }
+    collectPost(fatherNode, pat);
+    pat.forEach(n => ordered.push(n));
+    ordered.push(root);
+    collect(motherNode);
+    const seenO = new Set(ordered.map(n => n.id));
+    root.descendants().forEach(n => { if (!seenO.has(n.id)) ordered.push(n); });
+
+    const CALLOUTS = getTimelineCalloutSet();
+    const activeSet = getActiveSet();
+    const minLabelGap = 15.5;
+
+    const rawY = [];
+    let curY = 0;
+    let lastLabelY = -999;
+    const baseStep = 5.6;
+    ordered.forEach((n, i) => {
+      const isLbl = CALLOUTS.has(n.id) && activeSet.has(n.id);
+      if (i > 0) curY += baseStep;
+      if (isLbl && (curY - lastLabelY) < minLabelGap) {
+        curY = lastLabelY + minLabelGap;
+      }
+      if (isLbl) lastLabelY = curY;
+      rawY.push(curY);
+    });
+
+    const topPad = 20, botPad = 42;
+    const availH = h - topPad - botPad;
+    const totalRaw = Math.max(1, rawY[rawY.length - 1]);
+    const scaleY = totalRaw > availH ? (availH / totalRaw) : Math.min(1.35, availH / totalRaw);
+    const finalY = rawY.map(y => topPad + y * scaleY);
+    const effGap = 13.8;
+    let prevLY = -999;
+    for (let i = 0; i < ordered.length; i++) {
+      const isLbl = CALLOUTS.has(ordered[i].id) && activeSet.has(ordered[i].id);
+      if (isLbl && finalY[i] < prevLY + effGap) {
+        const shift = (prevLY + effGap) - finalY[i];
+        for (let j = i; j < ordered.length; j++) finalY[j] += shift;
+      }
+      if (isLbl) prevLY = finalY[i];
+    }
+    const maxFY = finalY[finalY.length - 1];
+    if (maxFY > h - botPad) {
+      const k = (h - botPad - topPad) / (maxFY - topPad);
+      for (let i = 0; i < finalY.length; i++) finalY[i] = topPad + (finalY[i] - topPad) * k;
+    }
+
+    ordered.forEach((n, i) => {
+      const p = n.data;
+      const bx = p.birth == null ? x0 : xScale(p.birth);
+      const ex = p.end == null ? bx + 2 : Math.max(bx + 9, xScale(p.end));
+      const y = finalY[i];
+      const bh = n.id === PROBAND_ID ? 7.2 : (p.direct ? 5.8 : (p.confirmed ? 4.2 : 3.8));
+      pos[p.id] = {
+        x: (bx + ex) / 2,
+        y,
+        xStart: bx,
+        xEnd: ex,
+        w: ex - bx,
+        h: bh,
+        rot: 0,
+        op: p.birth == null ? 0 : 1,
+        rx: bh / 2,
+      };
+    });
+
+  } else if (view === 'places') {
+    const buckets = {};
+    DATA.persons.forEach(p => {
+      if (!hasMapPoint(p)) return;
+      const k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
+      (buckets[k] = buckets[k] || []).push(p);
+    });
+    DATA.persons.forEach(p => {
+      if (!hasMapPoint(p)) {
+        pos[p.id] = { x: 0, y: 0, w: 0, h: 0, rot: 0, op: 0 };
+        return;
+      }
+      const k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
+      const arr = buckets[k];
+      const idx = arr.indexOf(p);
+      const base = geoToScreen(p.lat, p.lon, w, h);
+      const rad = idx === 0 ? 0 : 6.6 * Math.sqrt(idx);
+      const ang = idx * 2.39996;
+      const visible = p.birth <= state.placeYear;
+      const sz = p.direct ? 9.5 : 7.5;
+      pos[p.id] = {
+        x: base.x + Math.cos(ang) * rad,
+        y: base.y + Math.sin(ang) * rad,
+        w: sz,
+        h: sz,
+        rot: isNonBlood(p) ? 45 : 0,
+        op: visible ? 1 : 0,
+        rx: isNonBlood(p) ? 1.4 : sz / 2,
+      };
+    });
+  }
+  return pos;
+}
+
+const allNodes = root.descendants();
+const allLinks = root.links();
+
+const linkSel = gLinks.selectAll('path.t-link')
+  .data(allLinks, d => d.source.id + '-' + d.target.id)
+  .join('path')
+  .attr('class', 't-link')
+  .attr('fill', 'none')
+  .attr('stroke-linecap', 'round');
+
+const nodeSel = gNodes.selectAll('rect.t-node')
+  .data(allNodes, d => d.id)
+  .join('rect')
+  .attr('class', 't-node interactive')
+  .style('cursor', 'pointer')
+  .on('mouseenter', (ev, d) => { highlightChain(d); showTooltip(ev, d.data); })
+  .on('mouseleave', () => { clearHighlight(); hideTooltip(); })
+  .on('click', (ev, d) => { ev.stopPropagation(); openPerson(d.id); });
+
+function hasMapPoint(p) {
+  return p.birth != null && p.lat != null && p.lon != null;
+}
+
+function linkBaseOpacity(l, v, activeSet) {
+  const s = l.source.data, t = l.target.data;
+  if (v === 'time' && (s.birth == null || t.birth == null)) return 0;
+  if (v === 'places' && (!hasMapPoint(s) || !hasMapPoint(t))) return 0;
+  const vis = activeSet.has(s.id) && activeSet.has(t.id);
+  if (!vis) {
+    if (v === 'tree') {
+      const scope = effectiveTreeScope();
+      if (scope === 'direct' && (!s.direct || !t.direct)) return 0;
+      if (scope === 'blood' && (isNonBlood(s) || isNonBlood(t))) return 0;
+    }
+    return 0.04;
+  }
+  if (v === 'family') {
+    const showNonBloodInFamily = state.group !== 'all' && DATA.persons.some(p => isNonBlood(p) && p.groups.includes(state.group));
+    if (!showNonBloodInFamily && (isNonBlood(s) || isNonBlood(t))) return 0;
+    if (t.kinship === 'sibling') return 0.44;
+    return t.treeDashed ? 0.56 : 0.80;
+  }
+  if (v === 'tree') {
+    if (isNonBlood(t)) return 0.45;
+    if (t.kinship === 'sibling') return 0;
+    return t.treeDashed ? 0.72 : 0.90;
+  }
+  if (v === 'places') {
+    const okYr = s.birth <= state.placeYear && t.birth <= state.placeYear;
+    return okYr ? 0.42 : 0;
+  }
+  if (v === 'time') return t.treeDashed ? 0.28 : 0.45;
+  return t.treeDashed ? 0.50 : 0.72;
+}
+
+function highlightChain(d) {
+  const chain = new Set([d.id]);
+  let c = d.parent;
+  while (c) { chain.add(c.id); c = c.parent; }
+  d.descendants().forEach(x => chain.add(x.id));
+  if (state.view === 'tree' && d.data.kinship === 'sibling' && d.parent) {
+    (d.parent.children || []).forEach(ch => {
+      if (ch.data.kinship === 'sibling') chain.add(ch.id);
+    });
+  }
+  const activeSet = getActiveSet();
+  nodeSel.attr('stroke-width', n => chain.has(n.id) ? 2.4 : nodeStrokeW(n.data));
+  linkSel.attr('stroke-opacity', l => {
+    const base = linkBaseOpacity(l, state.view, activeSet);
+    if (base === 0) return 0;
+    return (chain.has(l.source.id) && chain.has(l.target.id)) ? 1.0 : Math.min(base, 0.12);
+  });
+  gLabels.selectAll('.rim-label').attr('opacity', function() {
+    const id = this.getAttribute('data-id');
+    return chain.has(id) ? 1 : 0.18;
+  });
+  gBg.selectAll('.leader-line')
+    .attr('stroke-opacity', function() {
+      const id = this.getAttribute('data-id');
+      return id === d.id ? 0.95 : (chain.has(id) ? 0.65 : 0.08);
+    })
+    .attr('stroke-width', function() {
+      const id = this.getAttribute('data-id');
+      return id === d.id ? 1.65 : 0.9;
+    });
+
+  // If hovering an internal or sibling node without a permanent outside label, draw a crisp 90°/45° callout strictly OUTSIDE the disk!
+  gHoverLabels.selectAll('*').remove();
+  if (state.view === 'tree' && !lastTreeMeta.rimLabeledIds?.has(d.id) && d.id !== PROBAND_ID) {
+    const pt = lastPos[d.id];
+    if (pt && pt.op > 0.05 && !pt.islandNode) {
+      const { R, cx, cy } = lastTreeMeta;
+      const { w, h } = stageSize();
+      const ang = pt.ang !== undefined ? pt.ang : Math.atan2(pt.y - cy, pt.x - cx);
+      const isLeft = Math.cos(ang) < -0.02;
+      const rimY = cy + Math.sin(ang) * (R + 14);
+      const ly = Math.max(56, Math.min(h - 24, rimY));
+      const dy = ly - cy;
+      const rEdge = R + 22;
+      const radialX = Math.abs(dy) < rEdge
+        ? cx + (isLeft ? -1 : 1) * Math.sqrt(rEdge * rEdge - dy * dy)
+        : cx + (isLeft ? -1 : 1) * (R * 0.45);
+      const lx = isLeft ? Math.max(152, radialX - 6) : Math.min(w - 152, radialX + 6);
+      const col = isNonBlood(d.data) ? neutralStroke() : branchColor(d.data.branch);
+      const pathD = buildCalloutLeader(pt, ang, cx, cy, R, lx, ly, isLeft);
+
+      gHoverLabels.append('path')
+        .attr('d', pathD)
+        .attr('fill', 'none')
+        .attr('stroke', col)
+        .attr('stroke-width', 1.45)
+        .attr('stroke-opacity', 0.92)
+        .attr('stroke-linejoin', 'round');
+
+      const txt = shortPerimeterLabel(d.data);
+      gHoverLabels.append('text')
+        .attr('x', lx.toFixed(1))
+        .attr('y', (ly + 3.4).toFixed(1))
+        .attr('text-anchor', isLeft ? 'end' : 'start')
+        .attr('font-size', 10.6)
+        .attr('font-weight', 600)
+        .attr('fill', cssVar('--ink'))
+        .attr('stroke', cssVar('--bg'))
+        .attr('stroke-width', 4)
+        .attr('paint-order', 'stroke')
+        .text(txt);
+    }
+  }
+}
+function applyTreeSelection() {
+  if (state.view !== 'tree') return;
+  const selAnchor = state.selectedId ? spineAnchorFor(state.selectedId) : null;
+  nodeSel.attr('stroke-width', d => d.id === selAnchor ? 2.8 : nodeStrokeW(d.data));
+}
+
+function clearHighlight() {
+  const activeSet = getActiveSet();
+  const selAnchor = state.selectedId ? spineAnchorFor(state.selectedId) : null;
+  nodeSel.attr('stroke-width', n => n.id === selAnchor ? 2.8 : nodeStrokeW(n.data));
+  linkSel.attr('stroke-opacity', l => linkBaseOpacity(l, state.view, activeSet));
+  gLabels.selectAll('.rim-label').attr('opacity', 1);
+  gBg.selectAll('.leader-line')
+    .attr('stroke-opacity', function() { return this.getAttribute('data-base-op') || 0.36; })
+    .attr('stroke-width', 0.9);
+  gHoverLabels.selectAll('*').remove();
+}
+
+function syncTreeModeUI() {
+  const bar = document.getElementById('tree-mode-bar');
+  if (bar) bar.classList.toggle('hidden', state.view !== 'tree');
+  const ctrl = document.getElementById('tree-controls');
+  if (ctrl) ctrl.classList.toggle('hidden', state.view !== 'tree');
+  const eff = effectiveTreeScope();
+  ['direct', 'blood', 'all'].forEach(k => {
+    const btn = document.getElementById('tm-' + k);
+    if (btn) btn.classList.toggle('active', eff === k);
+  });
+}
+
+function setTreeScope(sc) {
+  state.treeScope = sc;
+  if (sc === 'direct') {
+    state.group = 'direct';
+    updateGroupBadge();
+    renderGroups();
+    document.getElementById('direct-toggle-btn').textContent = `Показать всех ${DATA.persons.length} персон`;
+  } else if (state.group === 'direct') {
+    state.group = 'all';
+    updateGroupBadge();
+    renderGroups();
+    document.getElementById('direct-toggle-btn').textContent = 'Показать только прямых предков';
+  }
+  renderLegend();
+  renderView(true);
+}
+
+function showOnTree(pid) {
+  const p = byId[pid];
+  if (p) {
+    if (isNonBlood(p)) state.treeScope = 'all';
+    else if (!p.direct && state.treeScope === 'direct') state.treeScope = 'blood';
+    if (state.group === 'direct' && !p.direct) {
+      state.group = 'all';
+      updateGroupBadge();
+      renderGroups();
+    }
+  }
+  state.pinnedId = pid;
+  setView('tree');
+  const node = allNodes.find(n => n.id === pid);
+  if (node) setTimeout(() => highlightChain(node), 720);
+}
+
+function relaxLabels(items, minY, maxY, minGap) {
+  items.sort((a, b) => a.y - b.y);
+  for (let pass = 0; pass < 24; pass++) {
+    for (let i = 1; i < items.length; i++) {
+      const overlap = (items[i - 1].y + minGap) - items[i].y;
+      if (overlap > 0) {
+        items[i - 1].y -= overlap * 0.5;
+        items[i].y += overlap * 0.5;
+      }
+    }
+    if (items.length) {
+      if (items[0].y < minY) items[0].y = minY;
+      for (let i = 1; i < items.length; i++) {
+        if (items[i].y < items[i - 1].y + minGap) items[i].y = items[i - 1].y + minGap;
+      }
+      if (items[items.length - 1].y > maxY) {
+        items[items.length - 1].y = maxY;
+        for (let i = items.length - 2; i >= 0; i--) {
+          if (items[i].y > items[i + 1].y - minGap) items[i].y = items[i + 1].y - minGap;
+        }
+      }
+    }
+  }
+}
+
+function renderView(animate = true) {
+  const v = state.view;
+  const { w, h } = stageSize();
+  const pos = computeViewCoords(v);
+  lastPos = pos;
+  const activeSet = getActiveSet();
+  const dur = animate ? 680 : 0;
+
+  if (animate) svg.transition().duration(dur).call(zoom.transform, d3.zoomIdentity);
+  gHoverLabels.selectAll('*').remove();
+
+  document.getElementById('family-hero').classList.toggle('hidden', v !== 'family');
+  document.getElementById('places-bar').classList.toggle('hidden', v !== 'places');
+  document.getElementById('records-view').classList.toggle('show', v === 'records');
+  syncTreeModeUI();
+  renderLegend();
+
+  const mapEl = document.getElementById('map');
+  mapEl.classList.toggle('active', v === 'places');
+  stageEl.classList.toggle('pass-through', v === 'places' && state.mapReady);
+
+  if (v === 'places') {
+    initMap();
+    if (state.map && animate) setTimeout(() => state.map.resize(), 80);
+    renderSparkline();
+  }
+
+  const scope = effectiveTreeScope();
+  const hints = {
+    family: `Единая шкала поколений с ${MIN_YEAR} г. · кружки — братья и сёстры · кликните любой узел`,
+    tree: scope === 'all'
+      ? 'Компактный центр · все имена вынесены наружу · наведите на любой узел'
+      : 'Компактный центр · радиальное древо поколений · кликните узел для досье',
+    time: `Каждая полоса — годы жизни (${MIN_YEAR}–${MAX_YEAR}) · скобки соединяют родителей и детей`,
+    places: 'Живая карта OpenFreeMap · зумируйте карту или нажмите ▶ для анимации миграций по годам',
+    records: 'Кликните любой скан для просмотра в полном разрешении',
+  };
+  document.getElementById('footer-hint').textContent = hints[v] || '';
+
+  if (v === 'records') return;
+
+  gBg.selectAll('*').remove();
+  gHalos.selectAll('*').remove();
+  gLabels.selectAll('*').remove();
+
+  const inkCol = cssVar('--ink');
+  const mutedCol = cssVar('--muted');
+  const ringCol = cssVar('--ring');
+  const ringTxt = cssVar('--ring-text');
+  const diskCol = cssVar('--disk');
+  const diskStroke = cssVar('--disk-stroke');
+  const bgCol = cssVar('--bg');
+  const surfaceCol = cssVar('--surface');
+  const lineCol = cssVar('--line');
+
+  if (v === 'places' && !state.mapReady) {
+    const polys = [
+      [[61,20],[65,28],[69,33],[68,42],[70,58],[71,72],[72,105],[68,140],[55,142],[44,136],[43,128],[48,118],[49,88],[46,74],[42,60],[41,49],[43,40],[45,36],[46,31],[45,25],[48,22],[54,20]],
+      [[46.1,33.5],[45.4,32.5],[44.4,33.8],[45.3,36.5],[46.0,35.0]],
+      [[54.2,142.5],[51.0,143.5],[46.0,143.5],[46.2,141.8],[50.5,142.0],[53.8,142.0]],
+    ];
+    polys.forEach(poly => {
+      const d = poly.map(([lat, lon], i) => {
+        const pt = fallbackGeo(lat, lon, w, h);
+        return (i === 0 ? 'M' : 'L') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
+      }).join(' ') + ' Z';
+      gBg.append('path').attr('d', d).attr('fill', diskCol).attr('stroke', diskStroke).attr('stroke-width', 1);
+    });
+    const seenPlaces = new Map();
+    DATA.persons.forEach(p => {
+      if (!hasMapPoint(p) || !p.place) return;
+      const key = `${p.lat.toFixed(1)},${p.lon.toFixed(1)}`;
+      if (!seenPlaces.has(key)) seenPlaces.set(key, [p.lat, p.lon, p.place]);
+    });
+    [...seenPlaces.values()].slice(0, 8).forEach(([lat, lon, lbl], idx) => {
+      const pt = fallbackGeo(lat, lon, w, h);
+      gBg.append('text').attr('x', pt.x).attr('y', pt.y + (idx % 2 === 0 ? -10 : 15))
+        .attr('text-anchor', 'middle').attr('font-size', 10.5).attr('fill', mutedCol).text(lbl);
+    });
+  }
+
+  if (v === 'time') {
+    const x0 = 36, x1 = w - Math.min(215, Math.max(175, w * 0.24));
+    const xScale = d3.scaleLinear().domain([TIME_MIN_YEAR, MAX_YEAR]).range([x0, x1]);
+    const spanY = Math.max(20, MAX_YEAR - TIME_MIN_YEAR);
+    const stepT = spanY > 250 ? 50 : (spanY > 100 ? 25 : 20);
+    const firstTick = Math.ceil(TIME_MIN_YEAR / stepT) * stepT;
+    d3.range(firstTick, MAX_YEAR + 1, stepT).forEach(yr => {
+      const x = xScale(yr);
+      gBg.append('line').attr('x1', x).attr('y1', 18).attr('x2', x).attr('y2', h - 38)
+        .attr('stroke', ringCol).attr('stroke-width', 1);
+      gBg.append('text').attr('x', x).attr('y', h - 18).attr('text-anchor', 'middle')
+        .attr('fill', mutedCol).attr('font-size', 11).text(yr);
+    });
+
+    const calloutIds = [...getTimelineCalloutSet()];
+    const labelX = x1 + 14;
+    const items = calloutIds.filter(id => pos[id]?.op && activeSet.has(id))
+      .map(id => ({ id, y: pos[id].y, xEnd: pos[id].xEnd, p: byId[id] }))
+      .sort((a, b) => a.y - b.y);
+    let lastDrawnY = -999;
+    items.forEach(it => {
+      if (it.y - lastDrawnY < 11.5) return;
+      lastDrawnY = it.y;
+      const y = it.y.toFixed(1);
+      gLabels.append('line')
+        .attr('x1', (it.xEnd + 5).toFixed(1)).attr('y1', y)
+        .attr('x2', (labelX - 6).toFixed(1)).attr('y2', y)
+        .attr('stroke', it.p.direct ? mutedCol : ringCol)
+        .attr('stroke-opacity', it.p.direct ? 0.55 : 0.7)
+        .attr('stroke-dasharray', it.p.confirmed ? '' : '2 2.5')
+        .attr('stroke-width', it.p.direct ? 1.0 : 0.85);
+      gLabels.append('text')
+        .attr('x', labelX).attr('y', (it.y + 3.5).toFixed(1))
+        .attr('font-size', it.id === PROBAND_ID ? 12 : 11)
+        .attr('font-weight', it.p.direct ? 600 : 400)
+        .attr('font-style', it.p.confirmed ? 'normal' : 'italic')
+        .attr('fill', it.p.direct ? inkCol : mutedCol).style('cursor', 'pointer')
+        .text(it.p.name.split(' ').slice(0,2).join(' '))
+        .on('click', () => openPerson(it.id));
+    });
+  } else if (v === 'family') {
+    (lastTreeMeta.familyRows || []).forEach(row => {
+      gBg.append('line')
+        .attr('x1', 24).attr('y1', row.y).attr('x2', w - 24).attr('y2', row.y)
+        .attr('stroke', ringCol).attr('stroke-width', 0.85).attr('stroke-dasharray', '2 4');
+      gBg.append('text')
+        .attr('x', 24).attr('y', row.y - 5)
+        .attr('font-size', 9.5).attr('fill', ringTxt)
+        .text(ROMANS[row.depth] || '');
+    });
+
+    const core = getCoreLineage();
+    const famLabels = [
+      core.fatherNode ? { id: core.fatherNode.id, size: 16, dy: 24, sub: true } : null,
+      core.motherNode ? { id: core.motherNode.id, size: 16, dy: 24, sub: true } : null,
+      ...core.allGps.map(n => ({ id: n.id, size: 12.5, dy: 20, sub: true })),
+    ].filter(Boolean);
+    famLabels.forEach(cfg => {
+      const pt = pos[cfg.id], p = byId[cfg.id];
+      if (!pt || !p) return;
+      const g = gLabels.append('g').attr('transform', `translate(${pt.x},${pt.y + cfg.dy})`).style('cursor', 'pointer')
+        .attr('opacity', activeSet.has(cfg.id) ? 1 : 0.15)
+        .on('click', () => openPerson(cfg.id));
+      g.append('text').attr('text-anchor', 'middle').attr('font-size', cfg.size)
+        .attr('font-weight', 500).attr('fill', inkCol)
+        .attr('stroke', bgCol).attr('stroke-width', 3.5).attr('paint-order', 'stroke')
+        .text(cfg.size <= 13 ? p.name.split(' ').slice(0,2).join(' ') : p.name);
+      if (cfg.sub && p.lifespan) {
+        g.append('text').attr('y', 14).attr('text-anchor', 'middle')
+          .attr('font-size', 11).attr('fill', mutedCol).text(p.lifespan);
+      }
+    });
+  } else if (v === 'tree') {
+    const { R, cx, cy, ringRadii, islands, branchSectors } = lastTreeMeta;
+    const coreR = ringRadii[2] || (R * 0.13);
+
+    // Base archival disk
+    gBg.append('circle')
+      .attr('cx', cx).attr('cy', cy).attr('r', R + 10)
+      .attr('fill', diskCol)
+      .attr('stroke', diskStroke)
+      .attr('stroke-width', 1);
+
+    // Ultra-subtle branch sector washes radiating from ring III outward so foliage regions read immediately
+    const sectorArc = d3.arc()
+      .innerRadius(coreR)
+      .outerRadius(R + 10)
+      .startAngle(d => d.a0 + Math.PI / 2)
+      .endAngle(d => d.a1 + Math.PI / 2);
+    const washOp = isDark() ? 0.068 : 0.042;
+    (branchSectors || []).forEach(sec => {
+      const dimmed = state.branchFilter && state.branchFilter !== sec.branch;
+      gBg.append('path')
+        .attr('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)})`)
+        .attr('d', sectorArc(sec))
+        .attr('fill', branchColor(sec.branch))
+        .attr('opacity', dimmed ? washOp * 0.2 : washOp)
+        .style('pointer-events', 'none');
+    });
+
+    // Quiet miniature inner core medallion (proband + parents + grandparents)
+    gBg.append('circle')
+      .attr('cx', cx).attr('cy', cy).attr('r', coreR)
+      .attr('fill', bgCol)
+      .attr('fill-opacity', 0.55)
+      .attr('stroke', ringCol)
+      .attr('stroke-width', 1);
+
+    // Generation rings II..XI with numerals cleanly placed in the 12-o'clock corridor
+    ringRadii.slice(1).forEach((r, idx) => {
+      const genIdx = idx + 1;
+      gBg.append('circle')
+        .attr('cx', cx).attr('cy', cy).attr('r', r)
+        .attr('fill', 'none')
+        .attr('stroke', ringCol)
+        .attr('stroke-width', genIdx === 2 ? 1.0 : 0.82)
+        .attr('stroke-dasharray', genIdx >= 7 ? '2.5 3.5' : '');
+      // Label rings III..XI clearly (skip crowded II right next to center dot)
+      if (genIdx >= 2 && ROMANS[genIdx]) {
+        gBg.append('text')
+          .attr('x', cx).attr('y', cy - r + 9.5)
+          .attr('text-anchor', 'middle')
+          .attr('font-size', genIdx <= 3 ? 8.2 : 8.8)
+          .attr('font-weight', genIdx >= 8 ? 500 : 400)
+          .attr('fill', ringTxt)
+          .attr('stroke', diskCol).attr('stroke-width', 2.6).attr('paint-order', 'stroke')
+          .style('pointer-events', 'none')
+          .text(ROMANS[genIdx]);
+      }
+    });
+
+    const cornerSlots = [
+      [22,     24,     'start'],
+      [22,     h - 14, 'start'],
+      [w - 20, 114,    'end'],
+      [w - 20, h - 54, 'end'],
+    ];
+    const branchHeaders = BRANCH_KEYS.slice(0, 4).map((br, idx) => {
+      const b = DATA.branches[br] || {};
+      const label = (b.name || br).toUpperCase() + (b.sub ? ' · ' + b.sub.split('·')[0].trim().toUpperCase() : '');
+      const [x, y, anc] = cornerSlots[idx];
+      return [label, br, x, y, anc];
+    });
+    branchHeaders.forEach(([txt, br, x, y, anc]) => {
+      const dimmed = state.branchFilter && state.branchFilter !== br;
+      gBg.append('text')
+        .attr('x', x).attr('y', y)
+        .attr('text-anchor', anc)
+        .attr('font-size', 9.5).attr('font-weight', 600).attr('letter-spacing', '0.06em')
+        .attr('fill', branchColor(br)).attr('opacity', dimmed ? 0.25 : 0.84)
+        .style('cursor', 'pointer')
+        .text(txt)
+        .on('click', () => toggleBranch(br));
+    });
+
+    // ALL names strictly OUTSIDE the tree disk!
+    // Every leader exits its node strictly at 90° (along its collision-free radial spoke),
+    // clears the outer rim, and turns at an exact 45° chamfer (or 0°/90° horizontal shelf) to the outside label.
+    const rimItems = [];
+    const labeledIds = new Set();
+
+    spineRoot.descendants().forEach(sn => {
+      if (sn.depth < 2 || !activeSet.has(sn.id)) return;
+      const hasActiveChild = (sn.children || []).some(c => activeSet.has(c.id));
+      if (hasActiveChild) return;
+      const pt = pos[sn.id];
+      if (!pt) return;
+      const isLeft = Math.cos(pt.ang) < -0.001;
+      const rLab = R + 22;
+      const lx = cx + Math.cos(pt.ang) * rLab;
+      const ly = cy + Math.sin(pt.ang) * rLab;
+      rimItems.push({
+        id: sn.id,
+        p: sn.data,
+        node: allNodes.find(n => n.id === sn.id),
+        pt,
+        ang: pt.ang,
+        isLeft,
+        anchorX: lx,
+        rawY: ly,
+        y: ly,
+        label: shortPerimeterLabel(sn.data),
+      });
+    });
+
+    const leftRim = rimItems.filter(it => it.isLeft);
+    const rightRim = rimItems.filter(it => !it.isLeft);
+    const minYBound = 22;
+    const maxYBound = h - 16;
+    const leftGap = Math.max(13.8, Math.min(18.5, (maxYBound - minYBound) / Math.max(leftRim.length, 8)));
+    const rightGap = Math.max(13.8, Math.min(18.5, (maxYBound - minYBound) / Math.max(rightRim.length, 8)));
+    relaxLabels(leftRim, minYBound, maxYBound, leftGap);
+    relaxLabels(rightRim, minYBound, maxYBound, rightGap);
+
+    [...leftRim, ...rightRim].forEach(it => {
+      const dy = it.y - cy;
+      const rEdge = R + 20;
+      const radialX = Math.abs(dy) < rEdge
+        ? cx + (it.isLeft ? -1 : 1) * Math.sqrt(rEdge * rEdge - dy * dy)
+        : cx + (it.isLeft ? -1 : 1) * (R * 0.44);
+      const lx = it.isLeft
+        ? Math.max(154, Math.min(radialX - 6, it.anchorX))
+        : Math.min(w - 154, Math.max(radialX + 6, it.anchorX));
+
+      // In 'all' mode, avoid overlapping side island cards on the SAME side
+      if (scope === 'all' && islands.some(isl => {
+        const islLeft = (isl.x + isl.w / 2) < cx;
+        if (islLeft !== it.isLeft) return false;
+        return it.y >= isl.y - 8 && it.y <= isl.y + isl.h + 8 &&
+          ((it.isLeft && lx - 125 < isl.x + isl.w) || (!it.isLeft && lx + 125 > isl.x));
+      })) {
+        return;
+      }
+
+      labeledIds.add(it.id);
+      const leaderPath = buildCalloutLeader(it.pt, it.ang, cx, cy, R, lx, it.y, it.isLeft);
+      const isInner = it.pt.r < R - 18;
+      const baseOp = isInner ? 0.36 : 0.50;
+      gBg.append('path')
+        .attr('class', 'leader-line')
+        .attr('data-id', it.id)
+        .attr('data-base-op', baseOp)
+        .attr('d', leaderPath)
+        .attr('fill', 'none')
+        .attr('stroke', branchColor(it.p.branch))
+        .attr('stroke-opacity', baseOp)
+        .attr('stroke-width', 0.9)
+        .attr('stroke-linejoin', 'round')
+        .attr('stroke-dasharray', isInner ? '2.2 2.6' : '');
+
+      gLabels.append('text')
+        .attr('class', 'rim-label interactive')
+        .attr('data-id', it.id)
+        .attr('x', lx.toFixed(1))
+        .attr('y', (it.y + 3.4).toFixed(1))
+        .attr('text-anchor', it.isLeft ? 'end' : 'start')
+        .attr('font-size', 10.3)
+        .attr('font-weight', it.p.direct ? 500 : 400)
+        .attr('font-style', it.p.confirmed ? 'normal' : 'italic')
+        .attr('fill', it.p.direct ? inkCol : mutedCol)
+        .attr('stroke', bgCol).attr('stroke-width', 3.0).attr('paint-order', 'stroke')
+        .text(it.label)
+        .on('mouseenter', ev => { if (it.node) highlightChain(it.node); showTooltip(ev, it.p); })
+        .on('mouseleave', () => { clearHighlight(); hideTooltip(); })
+        .on('click', ev => { ev.stopPropagation(); openPerson(it.id); });
+    });
+
+    lastTreeMeta.rimLabeledIds = labeledIds;
+
+    // Proportional layered growth-halos behind ancestor nodes that hold hidden siblings/collateral families ("чем больше — тем жирнее")
+    if (scope !== 'direct') {
+      spineRoot.descendants().forEach(sn => {
+        const pt = pos[sn.id];
+        if (!pt || !pt.colCnt || !activeSet.has(sn.id)) return;
+        const cnt = pt.colCnt;
+        const col = branchColor(sn.data.branch);
+        const soft = softBranchColor(sn.data.branch);
+        const grow = Math.min(1, Math.sqrt(cnt) / 3.0);
+        const padW = 4.5 + grow * 6.5;
+        const padH = 4.5 + grow * 6.5;
+        const hw = pt.w + padW * 2;
+        const hh = pt.h + padH * 2;
+        const hg = gHalos.append('g')
+          .attr('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${pt.rot.toFixed(1)})`);
+        // Soft tinted outer pillow
+        hg.append('rect')
+          .attr('x', (-hw / 2).toFixed(1))
+          .attr('y', (-hh / 2).toFixed(1))
+          .attr('width', hw.toFixed(1))
+          .attr('height', hh.toFixed(1))
+          .attr('rx', (hh / 2).toFixed(1))
+          .attr('fill', soft)
+          .attr('fill-opacity', isDark() ? 0.55 : 0.72)
+          .attr('stroke', col)
+          .attr('stroke-opacity', 0.42 + grow * 0.25)
+          .attr('stroke-width', 1.15);
+        // Second subtle outer ripple ring for large multi-child families (5+ siblings)
+        if (cnt >= 5) {
+          const hw2 = hw + 5.5, hh2 = hh + 5.5;
+          hg.append('rect')
+            .attr('x', (-hw2 / 2).toFixed(1))
+            .attr('y', (-hh2 / 2).toFixed(1))
+            .attr('width', hw2.toFixed(1))
+            .attr('height', hh2.toFixed(1))
+            .attr('rx', (hh2 / 2).toFixed(1))
+            .attr('fill', 'none')
+            .attr('stroke', col)
+            .attr('stroke-opacity', 0.26)
+            .attr('stroke-width', 1.0)
+            .attr('stroke-dasharray', '2.5 2.5');
+        }
+      });
+    }
+
+    islands.forEach(isl => {
+      const g = gBg.append('g').attr('class', 'island-card');
+      g.append('rect')
+        .attr('x', isl.x).attr('y', isl.y)
+        .attr('width', isl.w).attr('height', isl.h)
+        .attr('rx', 9)
+        .attr('fill', surfaceCol)
+        .attr('stroke', lineCol)
+        .attr('stroke-width', 1)
+        .attr('stroke-dasharray', '3 3');
+      g.append('text')
+        .attr('x', isl.x + 10).attr('y', isl.y + 15)
+        .attr('font-size', 9.8).attr('font-weight', 600).attr('fill', inkCol)
+        .text(isl.title);
+      g.append('text')
+        .attr('x', isl.x + 10).attr('y', isl.y + 26.5)
+        .attr('font-size', 8.5).attr('fill', mutedCol)
+        .text(isl.sub);
+
+      isl.members.forEach(m => {
+        const pt = pos[m.id];
+        if (!pt || !activeSet.has(m.id)) return;
+        const cleanM = (m.name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\[[^\]]*\]/g, '').trim();
+        const parts = cleanM.split(/\s+/);
+        const shortM = parts.length >= 2 ? `${parts[1].slice(0, 1)}. ${parts[0].slice(0, 9)}` : parts[0].slice(0, 9);
+        gLabels.append('text')
+          .attr('x', pt.x).attr('y', pt.y + 13.5)
+          .attr('text-anchor', 'middle').attr('font-size', 7.4).attr('fill', mutedCol)
+          .style('pointer-events', 'none').text(shortM);
+      });
+    });
+
+    updateZoomLabels(animate ? 1 : state.zoomK);
+  }
+
+  nodeSel
+    .style('pointer-events', d => (pos[d.id].op > 0.01 ? 'auto' : 'none'))
+    .transition().duration(dur).ease(d3.easeCubicInOut)
+    .attr('transform', d => {
+      const pt = pos[d.id];
+      return `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${pt.rot.toFixed(1)})`;
+    })
+    .attr('x', d => -(pos[d.id].w / 2))
+    .attr('y', d => -(pos[d.id].h / 2))
+    .attr('width', d => pos[d.id].w)
+    .attr('height', d => pos[d.id].h)
+    .attr('rx', d => pos[d.id].rx ?? 2.5)
+    .attr('fill', d => nodeFill(d.data))
+    .attr('stroke', d => nodeStroke(d.data))
+    .attr('stroke-width', d => nodeStrokeW(d.data))
+    .attr('stroke-dasharray', d => d.data.confirmed ? '' : '2.4 2')
+    .attr('opacity', d => {
+      const baseOp = pos[d.id].op;
+      if (baseOp === 0) return 0;
+      return activeSet.has(d.id) ? baseOp : baseOp * 0.08;
+    });
+
+  const { cx, cy } = (v === 'tree') ? lastTreeMeta : { cx: w / 2, cy: h / 2 };
+
+  linkSel.transition().duration(dur).ease(d3.easeCubicInOut)
+    .attr('stroke', l => {
+      if (isNonBlood(l.target.data)) return neutralStroke();
+      return branchColor(l.target.data.branch);
+    })
+    .attr('stroke-width', l => {
+      const td = l.target.data;
+      if (v === 'tree') {
+        if (isNonBlood(td)) return 1.15;
+        if (td.kinship === 'sibling') return 1.3;
+        const depth = spineNodeById[td.id]?.depth || l.target.depth || 1;
+        const colBoost = (scope !== 'direct' && pos[td.id]?.colCnt) ? Math.min(1.4, Math.log2(1 + pos[td.id].colCnt) * 0.36) : 0;
+        return spineStrokeW(depth, td.direct, !td.confirmed || td.treeDashed) + colBoost;
+      }
+      if (v === 'family') {
+        if (td.kinship === 'sibling') return 1.2;
+        const depth = spineNodeById[td.id]?.depth || l.target.depth || 1;
+        return spineStrokeW(depth, td.direct, !td.confirmed || td.treeDashed);
+      }
+      if (v === 'places') return td.direct ? 1.75 : 1.2;
+      if (v === 'time') return td.direct ? 1.45 : 1.05;
+      return 1.4;
+    })
+    .attr('stroke-dasharray', l => {
+      const td = l.target.data;
+      if (v === 'tree') {
+        if (isNonBlood(td)) return '3 3.5';
+        if (td.kinship === 'sibling') return td.confirmed ? '' : '2.2 2.2';
+        return (td.treeDashed || !td.confirmed) ? '4.5 3.2' : '';
+      }
+      return (td.treeDashed || !td.confirmed) ? '4 3.5' : '';
+    })
+    .attr('stroke-opacity', l => linkBaseOpacity(l, v, activeSet))
+    .attr('d', l => {
+      const s = pos[l.source.id], t = pos[l.target.id];
+      if (v === 'tree') {
+        if (isNonBlood(l.target.data)) {
+          if (s.islandNode && t.islandNode) {
+            return `M${s.x.toFixed(1)},${s.y.toFixed(1)} L${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+          }
+          const mx = (s.x + t.x) / 2;
+          const my = (s.y + t.y) / 2 + (t.y > cy ? 16 : -16);
+          return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+        }
+        if (t.sibLink === 'sameRing' && l.source.id !== PROBAND_ID && s.r > 20) {
+          const midAng = (s.ang + t.ang) / 2;
+          const arcR = s.r * 1.018;
+          const mx = cx + Math.cos(midAng) * arcR;
+          const my = cy + Math.sin(midAng) * arcR;
+          return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+        }
+        if (t.sibLink === 'inward') {
+          const midR = (s.r + t.r) * 0.52;
+          const mx = cx + Math.cos(t.ang) * midR;
+          const my = cy + Math.sin(t.ang) * midR;
+          return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+        }
+        if (!s.r || s.r < 1) {
+          return `M${s.x.toFixed(1)},${s.y.toFixed(1)} L${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+        }
+        const rMid = (s.r + t.r) / 2;
+        const c1x = cx + Math.cos(s.ang) * rMid;
+        const c1y = cy + Math.sin(s.ang) * rMid;
+        const c2x = cx + Math.cos(t.ang) * rMid;
+        const c2y = cy + Math.sin(t.ang) * rMid;
+        return `M${s.x.toFixed(1)},${s.y.toFixed(1)} C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+      } else if (v === 'family') {
+        const my = (s.y + t.y) / 2;
+        return `M${s.x.toFixed(1)},${s.y.toFixed(1)} C${s.x.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+      } else if (v === 'time') {
+        const bx = s.xStart;
+        return `M${t.xEnd.toFixed(1)},${t.y.toFixed(1)} L${bx.toFixed(1)},${t.y.toFixed(1)} L${bx.toFixed(1)},${s.y.toFixed(1)}`;
+      } else {
+        const mx = (s.x + t.x) / 2;
+        const my = (s.y + t.y) / 2 - Math.hypot(s.x - t.x, s.y - t.y) * 0.14;
+        return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+      }
+    });
+}
+
+function updatePlacesProjection() {
+  if (state.view !== 'places') return;
+  const pos = computeViewCoords('places');
+  const activeSet = getActiveSet();
+  nodeSel.interrupt()
+    .attr('transform', d => {
+      const pt = pos[d.id];
+      return `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${pt.rot.toFixed(1)})`;
+    })
+    .attr('opacity', d => activeSet.has(d.id) ? pos[d.id].op : pos[d.id].op * 0.08);
+  linkSel.interrupt()
+    .attr('d', l => {
+      const s = pos[l.source.id], t = pos[l.target.id];
+      const mx = (s.x + t.x) / 2;
+      const my = (s.y + t.y) / 2 - Math.hypot(s.x - t.x, s.y - t.y) * 0.14;
+      return `M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}`;
+    })
+    .attr('stroke-opacity', l => linkBaseOpacity(l, 'places', activeSet));
+}
+
+function renderSparkline() {
+  const el = document.getElementById('sparkline');
+  const sw = Math.max(260, el.getBoundingClientRect().width || 560);
+  const sh = 48;
+  const sp = d3.select(el).attr('viewBox', `0 0 ${sw} ${sh}`);
+  sp.selectAll('*').remove();
+
+  const x = d3.scaleLinear().domain([MIN_YEAR, MAX_YEAR]).range([10, sw - 10]);
+  const stepS = Math.max(1, Math.round((MAX_YEAR - MIN_YEAR) / 80));
+  const years = d3.range(MIN_YEAR, MAX_YEAR + 1, stepS);
+  const counts = years.map(yr => ({
+    yr,
+    c: DATA.persons.filter(p => p.birth != null && p.birth <= yr && (p.end ?? p.birth) >= yr).length
+  }));
+  const y = d3.scaleLinear().domain([0, d3.max(counts, d => d.c) || 1]).range([sh - 16, 4]);
+
+  const area = d3.area().x(d => x(d.yr)).y0(sh - 16).y1(d => y(d.c)).curve(d3.curveMonotoneX);
+  sp.append('path').datum(counts).attr('d', area).attr('fill', cssVar('--line'));
+  const activeCounts = counts.filter(d => d.yr <= state.placeYear);
+  if (activeCounts.length > 1) {
+    sp.append('path').datum(activeCounts).attr('d', area).attr('fill', cssVar('--muted')).attr('opacity', 0.48);
+  }
+  const cx = x(state.placeYear);
+  const ink = cssVar('--ink');
+  sp.append('line').attr('x1', cx).attr('y1', 2).attr('x2', cx).attr('y2', sh - 14)
+    .attr('stroke', ink).attr('stroke-width', 1.8);
+  sp.append('circle').attr('cx', cx).attr('cy', sh - 16).attr('r', 3.5).attr('fill', ink);
+
+  const spanP = Math.max(20, MAX_YEAR - MIN_YEAR);
+  const stepL = spanP > 250 ? 50 : (spanP > 100 ? 25 : 20);
+  d3.range(Math.ceil(MIN_YEAR / stepL) * stepL, MAX_YEAR + 1, stepL).forEach(yr => {
+    sp.append('text').attr('x', x(yr)).attr('y', sh - 3).attr('text-anchor', 'middle')
+      .attr('font-size', 10).attr('fill', cssVar('--muted')).text(yr);
+  });
+
+  const scrub = ev => {
+    const rect = el.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * sw;
+    const yr = Math.round(Math.max(MIN_YEAR, Math.min(MAX_YEAR, x.invert(px))));
+    setPlaceYear(yr);
+  };
+  let down = false;
+  el.onpointerdown = ev => { down = true; stopPlay(); scrub(ev); };
+  window.addEventListener('pointermove', ev => { if (down) scrub(ev); });
+  window.addEventListener('pointerup', () => { down = false; });
+}
+
+function setPlaceYear(yr) {
+  state.placeYear = yr;
+  document.getElementById('play-year').textContent = yr;
+  renderSparkline();
+  if (state.mapReady) updatePlacesProjection(); else renderView(false);
+}
+function togglePlay() {
+  if (state.playing) { stopPlay(); return; }
+  if (state.placeYear >= MAX_YEAR - 2) state.placeYear = MIN_YEAR;
+  state.playing = true;
+  document.getElementById('play-btn').textContent = '⏸';
+  const stepAnim = Math.max(1, Math.round((MAX_YEAR - MIN_YEAR) / 60));
+  state.timer = setInterval(() => {
+    state.placeYear = Math.min(MAX_YEAR, state.placeYear + stepAnim);
+    setPlaceYear(state.placeYear);
+    if (state.placeYear >= MAX_YEAR) stopPlay();
+  }, 90);
+}
+function stopPlay() {
+  state.playing = false;
+  document.getElementById('play-btn').textContent = '▶';
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+
+function setView(v) {
+  stopPlay();
+  state.view = v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const t = document.getElementById('tab-' + v);
+  if (t) t.classList.add('active');
+  if (v === 'records') closeDrawers();
+  renderView(true);
+}
+function resetHome() {
+  state.group = 'all'; state.branchFilter = null; state.treeScope = 'blood';
+  updateGroupBadge(); renderLegend(); renderGroups(); closeDrawers();
+  setView('family');
+}
+
+function setGroup(gid) {
+  state.group = gid;
+  if (gid === 'direct') state.treeScope = 'direct';
+  else if (state.treeScope === 'direct') state.treeScope = 'blood';
+  updateGroupBadge();
+  renderGroups();
+  document.getElementById('direct-toggle-btn').textContent =
+    gid === 'direct' ? `Показать всех ${DATA.persons.length} персон` : 'Показать только прямых предков';
+  if (state.view === 'records') setView('tree');
+  else renderView(true);
+}
+function updateGroupBadge() {
+  const b = document.getElementById('group-badge');
+  if (state.group === 'all') { b.classList.remove('show'); return; }
+  const g = DATA.groups.find(x => x.id === state.group);
+  b.innerHTML = `${g ? g.title : state.group} <b>&times;</b>`;
+  b.classList.add('show');
+}
+function toggleBranch(br) {
+  state.branchFilter = state.branchFilter === br ? null : br;
+  renderLegend();
+  renderView(true);
+}
+
+function closeDrawers() {
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  document.getElementById('tab-groups').classList.remove('active');
+  document.getElementById('tab-search').classList.remove('active');
+  if (state.selectedId) {
+    state.selectedId = null;
+    applyTreeSelection();
+  }
+}
+function toggleDrawer(name) {
+  const el = document.getElementById('drawer-' + name);
+  const open = el.classList.contains('open');
+  closeDrawers();
+  if (!open) {
+    el.classList.add('open');
+    const tab = document.getElementById('tab-' + name);
+    if (tab) tab.classList.add('active');
+    if (name === 'search') setTimeout(() => document.getElementById('search-input').focus(), 100);
+  }
+}
+
+function kinshipBadgeText(p) {
+  if (p.kinship === 'direct') return 'Прямой предок';
+  if (p.kinship === 'ancestor_hyp') return 'Гипотеза (предок)';
+  if (p.kinship === 'sibling') return p.confirmed ? 'Брат / сестра (боковая линия)' : 'Боковая линия (гипотеза)';
+  if (p.kinship === 'inlaw') return 'Свойственник (не кровный род)';
+  if (p.kinship === 'godparent') return 'Восприемник (крёстный)';
+  return 'Архивная персона';
+}
+
+function openPerson(pid) {
+  const p = byId[pid];
+  if (!p) return;
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  document.getElementById('tab-groups').classList.remove('active');
+  document.getElementById('tab-search').classList.remove('active');
+  state.selectedId = pid;
+  applyTreeSelection();
+
+  const br = DATA.branches[p.branch];
+  const brCol = branchColor(p.branch);
+  document.getElementById('pi-name').textContent = p.name;
+  document.getElementById('pi-sub').textContent = [p.lifespan, p.place].filter(Boolean).join(' · ');
+  let html = '';
+  if (p.portrait) html += `<img class="pi-img" src="${p.portrait}" onclick="openLightbox('${p.portrait}','${p.name.replace(/'/g,'')}')">`;
+  html += `<div class="pi-tags">`;
+  if (br && !isNonBlood(p)) html += `<span class="pi-tag" style="color:${brCol};border-color:${brCol};background:var(--surface)">${br.name}</span>`;
+  html += `<span class="pi-tag">${kinshipBadgeText(p)}</span>`;
+  html += `<span class="pi-tag">${p.id}</span></div>`;
+  if (p.relLabel) html += `<div class="pi-kv"><b>Степень родства</b>${p.relLabel}</div>`;
+  html += `<div class="pi-btns">
+    <button onclick="showOnTree('${p.id}')">На радиальном древе</button>
+    <button onclick="setView('time')" ${p.birth == null ? 'disabled' : ''}>На линии времени</button>
+    <button onclick="flyToPerson('${p.id}')" ${hasMapPoint(p) ? '' : 'disabled'}>Показать на карте</button>
+  </div>`;
+
+  // Prominent family & siblings card right at the top: shows self + ALL brothers/sisters + ALL children (incl. collateral branches)
+  const fullSibs = new Set(siblingsOf[pid] || []);
+  (sameRingSibsByAnchor[pid] || []).forEach(s => fullSibs.add(s.id));
+  if (p.sibMode === 'sameRing' && p.treeParent && byId[p.treeParent]) {
+    fullSibs.add(p.treeParent);
+    (sameRingSibsByAnchor[p.treeParent] || []).forEach(s => { if (s.id !== pid) fullSibs.add(s.id); });
+  }
+  fullSibs.delete(pid);
+
+  const fullChildren = new Set(childrenOf[pid] || []);
+  (inwardSibsByParent[pid] || []).forEach(s => fullChildren.add(s.id));
+  (nestedSibsByParent[pid] || []).forEach(s => fullChildren.add(s.id));
+  fullChildren.delete(pid);
+
+  const renderKinChip = (id, isSelf = false) => {
+    const x = byId[id];
+    if (!x) return '';
+    const dotCol = isSelf ? 'currentColor' : (x.direct ? branchColor(x.branch) : softBranchColor(x.branch));
+    const dotBorder = isSelf ? 'currentColor' : branchColor(x.branch);
+    const yr = x.birth ? (x.death ? `${x.birth}–${x.death}` : `${x.birth}`) : '';
+    const shortN = x.name.replace(/\s*\([^)]*\)/g, '').trim();
+    return `<div class="pi-rel-row ${isSelf ? 'is-self' : ''}" onclick="openPerson('${id}')">`
+      + `<span class="pk-main"><span class="pi-rel-dot" style="background:${dotCol};border:1px solid ${dotBorder}"></span><span>${shortN}</span></span>`
+      + (yr ? `<span class="pk-yr">${yr}</span>` : '')
+      + `</div>`;
+  };
+
+  if (fullSibs.size > 0 || fullChildren.size > 0) {
+    const totalExtra = fullSibs.size + fullChildren.size;
+    html += `<div class="pi-kin-card"><div class="pk-head"><span>Семья и боковая ветвь</span><span>+${totalExtra}</span></div>`;
+    if (fullSibs.size > 0) {
+      const sibGroup = [pid, ...[...fullSibs]].sort((a, b) => ((byId[a]?.birth || 9999) - (byId[b]?.birth || 9999)));
+      html += `<div class="pk-sub">Это поколение · братья и сёстры (${sibGroup.length})</div><div>`
+        + sibGroup.map(id => renderKinChip(id, id === pid)).join('') + `</div>`;
+    }
+    if (fullChildren.size > 0) {
+      const chList = [...fullChildren].sort((a, b) => ((byId[a]?.birth || 9999) - (byId[b]?.birth || 9999)));
+      html += `<div class="pk-sub">Дети (${chList.length})</div><div>`
+        + chList.map(id => renderKinChip(id, false)).join('') + `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (p.orig_name && p.orig_name !== p.name) html += `<div class="pi-kv"><b>В первоисточниках</b>${p.orig_name}</div>`;
+  if (p.birth_text) html += `<div class="pi-kv"><b>Рождение</b>${p.birth_text}</div>`;
+  if (p.death_text) html += `<div class="pi-kv"><b>Смерть</b>${p.death_text}</div>`;
+  if (p.places_full) html += `<div class="pi-kv"><b>Места</b>${p.places_full}</div>`;
+  if (p.occupation) html += `<div class="pi-kv"><b>Сословие / занятия</b>${p.occupation}</div>`;
+  if (p.notes) html += `<div class="pi-kv"><b>Архивная сводка</b>${p.notes}</div>`;
+  [['Родители', parentsOf[pid]], ['Супруги', spousesOf[pid]]].forEach(([t, ids]) => {
+    if (ids && ids.length) html += `<div class="pi-kv"><b>${t}</b>` + ids.map(id => byId[id] ? `<span class="pi-rel" onclick="openPerson('${id}')">${byId[id].name}</span>` : '').join('') + `</div>`;
+  });
+  if (p.artifacts.length) {
+    html += `<div class="pi-kv"><b>Документы (${p.artifacts.length})</b>` + p.artifacts.map(a => `
+      <div class="pi-art"><strong>[${a.id}]</strong> ${a.title}`
+      + (a.ref ? `<div style="color:var(--muted);margin-top:2px">${a.ref}</div>` : '')
+      + (a.img ? `<img src="${a.img}" onclick="openLightbox('${a.img}','[${a.id}] ${a.title.replace(/'/g,'')}')">` : '')
+      + (!a.img && a.scan_hidden ? `<div style="color:var(--muted);font-size:11px;margin-top:4px;font-style:italic">Скан скрыт в публичной версии (ToS архива)</div>` : '')
+      + (a.url && /^https?:\/\//.test(a.url) ? `<div style="margin-top:4px"><a href="${a.url}" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--accent);text-decoration:none">Первоисточник ↗</a></div>` : '')
+      + `</div>`
+    ).join('') + `</div>`;
+  }
+  document.getElementById('pi-body').innerHTML = html;
+  document.getElementById('drawer-person').classList.add('open');
+}
+
+function flyToPerson(pid) {
+  const p = byId[pid];
+  if (!p || !hasMapPoint(p)) return;
+  setView('places');
+  if (state.map) {
+    setTimeout(() => state.map.flyTo({ center: [p.lon, p.lat], zoom: 7.5, duration: 900 }), 150);
+  }
+}
+
+function renderGroups() {
+  let html = '', last = null;
+  DATA.groups.forEach(g => {
+    if (g.section && g.section !== last) { html += `<div class="grp-sec">${g.section}</div>`; last = g.section; }
+    const cnt = g.id === 'all' ? DATA.persons.length : DATA.persons.filter(p => p.groups.includes(g.id)).length;
+    html += `<div class="grp-row ${state.group === g.id ? 'active' : ''}" onclick="setGroup('${g.id}')">
+      <div><div class="gt">${g.title}</div><div class="gs">${g.sub}</div></div>
+      <div class="gc">${cnt}</div>
+    </div>`;
+  });
+  document.getElementById('groups-body').innerHTML = html;
+}
+
+function renderLegend() {
+  const branchesHtml = Object.entries(DATA.branches).map(([k, b]) =>
+    `<span class="leg-item ${state.branchFilter && state.branchFilter !== k ? 'dim' : ''}" onclick="toggleBranch('${k}')" title="${b.sub}">
+      <span class="dot" style="background:${branchColor(k)}"></span>${b.name.split(" · ")[0]}
+    </span>`
+  ).join('');
+  const showNonBlood = state.view !== 'tree' || effectiveTreeScope() === 'all';
+  const nonBloodChip = showNonBlood
+    ? `<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:6.5px;height:6.5px;border-radius:1px;background:${neutralFill()};border:1px solid ${neutralStroke()};transform:rotate(45deg);display:inline-block"></span>Свойств./крёст.</span>`
+    : '';
+  const firstBr = BRANCH_KEYS[0] || 'proband';
+  const sampleCol = branchColor(firstBr);
+  const sampleSoft = softBranchColor(firstBr);
+  const sibLegendChip = state.view === 'tree'
+    ? `<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:15px;height:9px;border-radius:5px;background:${sampleSoft};border:1.1px solid ${sampleCol};display:inline-flex;align-items:center;justify-content:center"><span style="width:9px;height:4px;border-radius:2px;background:${sampleCol};display:block"></span></span>Боковая родня (крупнее — больше)</span>`
+    : `<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:${sampleSoft};border:1.2px solid ${sampleCol};display:inline-block"></span>Братья/сёстры</span>`;
+  const tierHtml = `<span style="display:inline-flex;align-items:center;gap:8px;margin-left:4px;padding-left:8px;border-left:1px solid var(--line);font-size:11px;color:var(--muted)">
+    <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:14px;height:5.5px;border-radius:3px;background:${sampleCol};display:inline-block"></span>Прямые</span>
+    ${sibLegendChip}
+    <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:13px;height:5px;border-radius:2.5px;background:var(--bg);border:1.3px dashed ${sampleCol};display:inline-block"></span>Гипотезы</span>
+    ${nonBloodChip}
+  </span>`;
+  document.getElementById('legend').innerHTML = branchesHtml + tierHtml;
+}
+
+function renderSearch(q = '') {
+  const s = q.trim().toLowerCase();
+  const hits = DATA.persons.filter(p => !s || (p.full_label + ' ' + p.orig_name + ' ' + (p.relLabel||'') + ' ' + p.places_full + ' ' + p.notes).toLowerCase().includes(s)).slice(0, 45);
+  document.getElementById('search-hits').innerHTML = hits.map(p => `
+    <div class="s-hit" onclick="openPerson('${p.id}')">
+      <span class="dot" style="background:${isNonBlood(p) ? neutralStroke() : branchColor(p.branch)}"></span>
+      <div><div style="font-size:13px;font-weight:500;color:var(--ink)">${p.name}</div><div style="font-size:11px;color:var(--muted)">${p.relLabel || p.lifespan} · ${p.place}</div></div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;padding:10px 0">Ничего не найдено</div>';
+}
+
+function filterRecords(cat, btn) {
+  if (btn) { document.querySelectorAll('#rec-pills .pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  const items = cat === 'all' ? DATA.records : DATA.records.filter(r => r.cat === cat);
+  document.getElementById('rec-grid').innerHTML = items.map(r => `
+    <div class="rec-card" onclick="openLightbox('${r.img}','[${r.id}] ${r.title.replace(/'/g,'')}')">
+      <img src="${r.thumb}" loading="lazy" alt="${r.title}">
+      <div class="rec-body">
+        <div class="rec-meta"><span>${r.id}</span><span>${r.date || ''}</span></div>
+        <div class="rec-title">${r.title}</div>
+        <div class="rec-ref">${r.ref || r.summary}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLetters() {
+  document.getElementById('files-heading').textContent = DATA.letters.length
+    ? 'Готовые письма в архивы (' + DATA.letters.length + ') и файлы дела' : 'Экспорт';
+  const files = ['<a href="../family.ged">family.ged</a>', ...DATA.reports.map(name =>
+    '<a href="../context/artifacts/' + name + '">' + name + '</a>')];
+  document.getElementById('letters-grid').innerHTML = DATA.letters.map(l => `
+    <div class="letter-card"><div><h4>${l.title}</h4><p>${l.desc}</p></div><a href="${l.href}" target="_blank">Открыть письмо →</a></div>
+  `).join('') + `<div class="letter-card" style="background:var(--soft)"><div><h4>Архив и экспорт</h4><p>Все подтверждённые персоны в формате GEDCOM 5.5.1.</p></div><div>${files.join(' · ')}</div></div>`;
+}
+
+const tt = document.getElementById('tooltip');
+function showTooltip(ev, p) {
+  const br = DATA.branches[p.branch];
+  const sub = [p.lifespan, p.place].filter(Boolean).join(' · ');
+  const kin = p.relLabel || (br ? br.name : '');
+  const colCnt = (state.view === 'tree' && effectiveTreeScope() !== 'direct' && spineIdSet.has(p.id))
+    ? getCollateralSibsOf(p.id).length
+    : 0;
+  const colHint = colCnt > 0 ? `<div class="ts" style="opacity:0.92;margin-top:3px">+${colCnt} в боковой ветви · список по клику</div>` : '';
+  tt.innerHTML = `<strong>${p.name}</strong>`
+    + (sub ? `<div class="ts">${sub}</div>` : '')
+    + (kin ? `<div class="ts" style="opacity:0.85">${kin}</div>` : '')
+    + colHint;
+  tt.style.left = Math.min(window.innerWidth - 270, ev.clientX + 14) + 'px';
+  tt.style.top = Math.min(window.innerHeight - 105, ev.clientY + 14) + 'px';
+  tt.classList.add('show');
+}
+function hideTooltip() { tt.classList.remove('show'); }
+function openLightbox(src, cap) { document.getElementById('lb-img').src = src; document.getElementById('lb-cap').textContent = cap || ''; document.getElementById('lightbox').classList.add('show'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
+window.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeLightbox(); closeDrawers(); } });
+window.addEventListener('resize', () => renderView(false));
+
+const initHash = location.hash.replace('#', '');
+let initPersonId = null;
+if (initHash.startsWith('tree:')) {
+  state.view = 'tree';
+  const pid = initHash.slice(5);
+  if (byId[pid]) initPersonId = pid;
+} else if (initHash === 'tree-all') { state.view = 'tree'; state.treeScope = 'all'; }
+else if (initHash === 'tree-direct') { state.view = 'tree'; state.treeScope = 'direct'; state.group = 'direct'; }
+else if (['family','tree','time','places','records'].includes(initHash)) { state.view = initHash; }
+
+function applyArchiveMeta() {
+  const title = META.title || 'Семейный архив';
+  document.title = title;
+  const brand = document.getElementById('brand-title');
+  if (brand) brand.textContent = title;
+  const proband = byId[PROBAND_ID];
+  const heroName = document.getElementById('hero-name');
+  if (heroName) heroName.textContent = META.probandName || (proband ? proband.name : title);
+  const heroSub = document.getElementById('hero-sub');
+  if (heroSub) {
+    const parts = [];
+    if (proband && proband.lifespan) parts.push(proband.lifespan);
+    if (META.maxGen) parts.push(`${META.maxGen} пок.`);
+    parts.push(`${MIN_YEAR}–${MAX_YEAR}`);
+    heroSub.textContent = META.subtitle || parts.join(' · ');
+  }
+  const heroBio = document.getElementById('hero-bio');
+  if (heroBio) heroBio.textContent = META.bio || '';
+  const si = document.getElementById('search-input');
+  if (si && META.searchPlaceholder) si.placeholder = META.searchPlaceholder;
+  const psy = document.getElementById('play-start-year');
+  if (psy) psy.textContent = MIN_YEAR;
+  const py = document.getElementById('play-year');
+  if (py) py.textContent = MAX_YEAR;
+}
+applyArchiveMeta();
+applyStoredTheme();
+renderGroups(); renderLegend(); renderSearch(''); filterRecords('all'); renderLetters();
+document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+const initTab = document.getElementById('tab-' + state.view);
+if (initTab) initTab.classList.add('active');
+renderView(false);
+if (initPersonId) openPerson(initPersonId);
+</script>
+</body>
+</html>

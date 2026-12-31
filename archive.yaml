@@ -1,0 +1,60 @@
+archive_version: '2.1'
+title: Древо семьи Соколовых (демо)
+subtitle: Вымышленный пример родословной · 8 поколений (1786–2026)
+bio: Воронежский край, Русский Север, Урал и Поволжье — демонстрационный архив из 84 персон (подтверждённые линии
+  + архивные гипотезы), который легко очистить под свой род командой make init.
+proband: sokolov-alexey-1996
+search_placeholder: Соколов, Вологда, 1898, ГАВО...
+privacy:
+  living_cutoff_years: 110
+  public_hide_non_redistributable_scans: true
+branches:
+  sokolov:
+    name: Соколовы
+    sub: Воронеж · с. Боброво
+    color: '#385a8a'
+  morozov:
+    name: Морозовы
+    sub: Вологодчина · д. Борки
+    color: '#b87429'
+  volkov:
+    name: Волковы
+    sub: Урал · Нижний Тагил
+    color: '#3c7250'
+  lebedev:
+    name: Лебедевы
+    sub: Поволжье · Самара
+    color: '#7a496b'
+groups:
+- section: null
+  id: all
+  title: Все персоны архива
+  sub: 'Полный архив: кровный род ({blood}) + свойственники и крёстные ({nonblood})'
+- section: Фокус по роду
+  id: direct
+  title: Только прямые предки
+  sub: '{direct} прямых предков по всем линиям'
+- section: Фокус по роду
+  id: confirmed
+  title: Подтверждённые персоны
+  sub: Прямые предки, братья/сёстры и проверенные акты
+- section: Фокус по роду
+  id: candidates
+  title: Архивные кандидаты и гипотезы
+  sub: Зацепки, требующие подтверждения первичным документом
+- section: Эпохи и события
+  id: ww2
+  title: Великая Отечественная война (1941–1945)
+  sub: Участники войны и труженики тыла
+- section: Родовые гнёзда
+  id: voronezh
+  title: Воронежский край · с. Боброво
+  sub: Ветвь Соколовых
+- section: Родовые гнёзда
+  id: ural
+  title: Урал · Нижний Тагил и Пермь
+  sub: Ветвь Волковых
+letters:
+- title: 1. Пример запроса в ЗАГС (расширенная справка)
+  desc: Шаблон заявления на справку «с иными сведениями» лежит в .agents/skills/genealogy-research/references/letter-templates.md
+  href: ../.agents/skills/genealogy-research/references/letter-templates.md

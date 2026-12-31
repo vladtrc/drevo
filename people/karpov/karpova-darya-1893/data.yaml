@@ -1,0 +1,38 @@
+id: karpova-darya-1893
+name:
+  full: Карпова Дарья Васильевна
+  short: Дарья Карпова
+  surname: Карпова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 5
+  relation: пра2бабушка (линия Карповых)
+status: confirmed
+confidence: high
+birth:
+  year: 1893
+  date: '1893'
+  calendar: julian
+  precision: year
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - karpova-nadezhda-1919
+  - karpov-pavel-1917
+  spouses:
+  - karpov-egor-1890
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1971
+  date: '1971'

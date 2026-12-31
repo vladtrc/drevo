@@ -1,0 +1,38 @@
+id: morozova-klavdiya-1916
+name:
+  full: Морозова Клавдия Васильевна
+  short: Клавдия Морозова
+  surname: Морозова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: morozov
+  generation: 4
+  relation: сестра пра1деда Фёдора
+status: confirmed
+confidence: high
+birth:
+  year: 1916
+  date: '1916'
+  calendar: julian
+  precision: year
+  place: г. Архангельск
+  lat: 64.54
+  lon: 40.515
+relations:
+  father: morozov-vasiliy-1884
+  mother: morozova-domna-1887
+  siblings:
+  - morozov-fedor-1912
+  - morozov-stepan-1909
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: morozov-fedor-1912
+  sib_mode: sameRing
+death:
+  year: 1991
+  date: '1991'

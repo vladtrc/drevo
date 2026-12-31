@@ -1,0 +1,35 @@
+id: sokolov-maxim-2002
+name:
+  full: Соколов Максим Дмитриевич
+  short: Максим Соколов
+  surname: Соколов
+sex: M
+living: living
+privacy: restricted
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 1
+  relation: брат
+status: confirmed
+confidence: high
+birth:
+  year: 2002
+  date: '2002'
+  calendar: gregorian
+  precision: year
+  place: г. Москва
+  lat: 55.755
+  lon: 37.617
+relations:
+  father: sokolov-dmitriy-1968
+  mother: volkova-elena-1970
+  siblings:
+  - sokolov-alexey-1996
+  - sokolova-darya-1999
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: sokolov-alexey-1996
+  sib_mode: sameRing

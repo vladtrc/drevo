@@ -1,0 +1,44 @@
+id: volkov-semen-1889
+name:
+  full: Волков Семён Андреевич
+  short: Семён Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 5
+  relation: пра2дед (ветвь Волковых)
+status: confirmed
+confidence: high
+birth:
+  year: 1889
+  date: '1889'
+  calendar: julian
+  precision: year
+  place: г. Пермь
+  lat: 58.01
+  lon: 56.25
+relations:
+  children:
+  - volkov-petr-1918
+  - volkov-grigoriy-1915
+  - volkova-zinaida-1922
+  spouses:
+  - volkova-anastasiya-1892
+  father: volkov-andrey-1857
+  mother: volkova-matrena-1860
+  siblings:
+  - volkov-ignat-1885
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1957
+  date: '1957'
+occupation: мастеровой казённого завода

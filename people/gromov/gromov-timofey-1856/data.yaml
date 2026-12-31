@@ -1,0 +1,39 @@
+id: gromov-timofey-1856
+name:
+  full: Громов Тимофей Саввич
+  short: Тимофей Громов
+  surname: Громов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 6
+  relation: пра3дед (Громовы)
+status: candidate
+confidence: low
+birth:
+  year: 1856
+  date: ~1856
+  calendar: julian
+  precision: circa
+  place: с. Усмань, Тамбовская губ.
+  lat: 52.049
+  lon: 39.736
+relations:
+  children:
+  - gromov-semen-1885
+  father:
+    id: gromov-savva-1824
+    status: hypothesis
+site:
+  groups:
+  - all
+  - voronezh
+  - candidates
+  tree_dashed: true
+death:
+  year: 1921
+  date: '1921'
+notes: Кандидат по индексу Усманского уезда 1885 г.; требуется сверка по МК.

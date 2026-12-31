@@ -1,0 +1,41 @@
+id: sokolov-alexei-1910
+name:
+  full: Соколов Алексей Павлович
+  short: Алексей Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 4
+  relation: брат пра1деда Ивана
+status: confirmed
+confidence: high
+birth:
+  year: 1910
+  date: '1910'
+  calendar: julian
+  precision: year
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  father: sokolov-pavel-1886
+  mother: titova-marfa-1888
+  siblings:
+  - sokolov-ivan-1914
+  - sokolova-praskovya-1918
+site:
+  groups:
+  - all
+  - confirmed
+  - ww2
+  - voronezh
+  tree_parent: sokolov-ivan-1914
+  sib_mode: sameRing
+death:
+  year: 1943
+  date: '1943'
+occupation: красноармеец, погиб под Курском

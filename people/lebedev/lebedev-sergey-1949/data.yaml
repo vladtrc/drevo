@@ -1,0 +1,37 @@
+id: lebedev-sergey-1949
+name:
+  full: Лебедев Сергей Андреевич
+  short: Сергей Лебедев
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: lebedev
+  generation: 3
+  relation: брат бабушки Марии
+status: confirmed
+confidence: high
+birth:
+  year: 1949
+  date: '1949'
+  calendar: gregorian
+  precision: year
+  place: г. Саратов
+  lat: 51.533
+  lon: 46.034
+relations:
+  father: lebedev-andrey-1919
+  mother: orlova-tatyana-1921
+  siblings:
+  - lebedeva-mariya-1946
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: lebedeva-mariya-1946
+  sib_mode: sameRing
+death:
+  year: 2018
+  date: '2018'

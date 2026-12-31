@@ -1,0 +1,36 @@
+id: belov-kondratiy-1822
+name:
+  full: Белов Кондратий (гипотеза, Тотьма)
+  short: Кондратий Белов?
+  surname: Белов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: morozov
+  generation: 7
+  relation: гипотеза в пра4деды (Беловы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1822
+  date: ~1822
+  calendar: julian
+  precision: circa
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+death:
+  year: 1884
+  date: '1884'
+relations:
+  children:
+  - id: belov-zakhar-1855
+    status: hypothesis
+notes: Гипотеза по описи Тотемского уезда.
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true

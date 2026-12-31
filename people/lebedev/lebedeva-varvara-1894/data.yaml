@@ -1,0 +1,37 @@
+id: lebedeva-varvara-1894
+name:
+  full: Лебедева Варвара Николаевна
+  short: Варвара Лебедева
+  surname: Лебедева
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 5
+  relation: пра2бабушка (ветвь Лебедевых)
+status: confirmed
+confidence: high
+birth:
+  year: 1894
+  date: '1894'
+  calendar: julian
+  precision: year
+  place: г. Казань
+  lat: 55.796
+  lon: 49.106
+relations:
+  children:
+  - lebedev-andrey-1919
+  - lebedev-vasiliy-1922
+  spouses:
+  - lebedev-ilya-1891
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1973
+  date: '1973'

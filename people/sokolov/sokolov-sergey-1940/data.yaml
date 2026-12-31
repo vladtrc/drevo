@@ -1,0 +1,56 @@
+id: sokolov-sergey-1940
+name:
+  full: Соколов Сергей Иванович
+  short: Сергей Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 3
+  relation: дед по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1940
+  date: 14.05.1940
+  calendar: gregorian
+  precision: exact
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-dmitriy-1968
+  - sokolova-olga-1965
+  spouses:
+  - morozova-anna-1942
+  father: sokolov-ivan-1914
+  mother: gromova-ekaterina-1916
+  siblings:
+  - sokolov-viktor-1938
+  - sokolova-galina-1946
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 2016
+  date: '2016'
+occupation: инженер-механик
+notes: Демо-персона. Пример карточки с семейным документом, разрешённым к публичному показу.
+docs:
+- id: D-0001
+  title: Семейная памятная запись (демо, разрешена публикация)
+  type: family_doc
+  date: '1965'
+  file: docs/demo_family_note_1965.png
+  sha256: 99378c753170b95ff73ec864ebcc6fdf0235282b50912673b46db1fa3dc9639b
+  summary: 'Демонстрационный семейный документ с флагом redistributable: true — отображается и в --public сборке.'
+  gallery: true
+  gallery_category: family
+  redistributable: true

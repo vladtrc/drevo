@@ -1,0 +1,42 @@
+id: orlova-tatyana-1921
+name:
+  full: Лебедева (Орлова) Татьяна Фёдоровна
+  short: Татьяна Орлова
+  surname: Лебедева
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 4
+  relation: пра1бабушка (ветвь Лебедевых)
+status: confirmed
+confidence: high
+birth:
+  year: 1921
+  date: '1921'
+  calendar: gregorian
+  precision: year
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+relations:
+  children:
+  - lebedeva-mariya-1946
+  - lebedev-sergey-1949
+  spouses:
+  - lebedev-andrey-1919
+  father: orlov-fedor-1892
+  mother: orlova-agrafena-1895
+  siblings:
+  - orlova-vera-1925
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 2002
+  date: '2002'
+occupation: бухгалтер

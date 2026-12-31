@@ -1,0 +1,33 @@
+id: petrova-feodosiya-1888
+name:
+  full: Петрова Феодосия Ивановна
+  short: Феодосия Петрова
+  surname: Петрова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: godparent
+  branch: morozov
+  relation: крёстная В. А. Морозова (1884)
+status: confirmed
+confidence: high
+birth:
+  year: 1860
+  date: '1860'
+  calendar: julian
+  precision: year
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations: {}
+site:
+  groups:
+  - all
+  - confirmed
+  tree_parent: morozov-vasiliy-1884
+  island: godparents
+death:
+  year: 1924
+  date: '1924'
+notes: Восприемница в МК 1884 г. по д. Борки.

@@ -1,0 +1,39 @@
+id: sokolov-yakov-1882
+name:
+  full: Соколов Яков Григорьевич
+  short: Яков Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 5
+  relation: брат пра2деда Павла
+status: confirmed
+confidence: high
+birth:
+  year: 1882
+  date: '1882'
+  calendar: julian
+  precision: year
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  father: sokolov-grigoriy-1854
+  mother: sokolova-ulyana-1858
+  siblings:
+  - sokolov-pavel-1886
+  - sokolova-avdotya-1890
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-pavel-1886
+  sib_mode: sameRing
+death:
+  year: 1937
+  date: '1937'

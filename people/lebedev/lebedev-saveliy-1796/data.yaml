@@ -1,0 +1,36 @@
+id: lebedev-saveliy-1796
+name:
+  full: Лебедев Савелий (гипотеза, 1834 г.)
+  short: Савелий Лебедев?
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: lebedev
+  generation: 8
+  relation: гипотеза в пра5деды (Лебедевы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1796
+  date: ~1796
+  calendar: julian
+  precision: circa
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+death:
+  year: 1861
+  date: '1861'
+relations:
+  children:
+  - id: lebedev-kirill-1828
+    status: hypothesis
+notes: Гипотеза по VIII ревизии Симбирской губернии.
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true

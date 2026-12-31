@@ -1,0 +1,44 @@
+id: karpova-nadezhda-1919
+name:
+  full: Волкова (Карпова) Надежда Егоровна
+  short: Надежда Карпова
+  surname: Волкова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 4
+  relation: пра1бабушка (ветвь Волковых)
+status: confirmed
+confidence: high
+birth:
+  year: 1919
+  date: '1919'
+  calendar: gregorian
+  precision: year
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - volkov-nikolay-1944
+  - volkova-valentina-1941
+  - volkov-vladimir-1949
+  spouses:
+  - volkov-petr-1918
+  father: karpov-egor-1890
+  mother: karpova-darya-1893
+  siblings:
+  - karpov-pavel-1917
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1999
+  date: '1999'
+occupation: чертежница

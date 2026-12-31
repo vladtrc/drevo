@@ -1,0 +1,38 @@
+id: belov-ilya-1886
+name:
+  full: Белов Илья Захарович
+  short: Илья Белов
+  surname: Белов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 5
+  relation: пра2дед (линия Беловых)
+status: confirmed
+confidence: high
+birth:
+  year: 1886
+  date: '1886'
+  calendar: julian
+  precision: year
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+relations:
+  children:
+  - belova-pelageya-1915
+  spouses:
+  - belova-evdokiya-1890
+  father: belov-zakhar-1855
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1950
+  date: '1950'
+occupation: лоцман на Сухоне

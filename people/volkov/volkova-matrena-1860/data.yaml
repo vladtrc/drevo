@@ -1,0 +1,39 @@
+id: volkova-matrena-1860
+name:
+  full: Волкова Матрёна Фёдоровна
+  short: Матрёна Волкова
+  surname: Волкова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: volkov
+  generation: 6
+  relation: пра3бабушка (Волковы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1860
+  date: ~1860
+  calendar: julian
+  precision: circa
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - volkov-semen-1889
+  - volkov-ignat-1885
+  spouses:
+  - volkov-andrey-1857
+site:
+  groups:
+  - all
+  - ural
+  - candidates
+  tree_dashed: true
+death:
+  year: 1934
+  date: '1934'
+notes: Предполагаемая мать по ревизским совпадениям возраста.

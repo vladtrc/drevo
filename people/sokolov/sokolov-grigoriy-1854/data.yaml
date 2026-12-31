@@ -1,0 +1,43 @@
+id: sokolov-grigoriy-1854
+name:
+  full: Соколов Григорий Ефимович
+  short: Григорий Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 6
+  relation: пра3дед по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1854
+  date: ~1854
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-pavel-1886
+  - sokolov-yakov-1882
+  - sokolova-avdotya-1890
+  spouses:
+  - sokolova-ulyana-1858
+  father: sokolov-efim-1822
+  siblings:
+  - sokolov-trofim-1850
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1924
+  date: '1924'
+occupation: крестьянин-однодворец

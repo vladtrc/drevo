@@ -1,0 +1,39 @@
+id: morozov-stepan-1909
+name:
+  full: Морозов Степан Васильевич
+  short: Степан Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: morozov
+  generation: 4
+  relation: брат пра1деда Фёдора
+status: confirmed
+confidence: high
+birth:
+  year: 1909
+  date: '1909'
+  calendar: julian
+  precision: year
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+relations:
+  father: morozov-vasiliy-1884
+  mother: morozova-domna-1887
+  siblings:
+  - morozov-fedor-1912
+  - morozova-klavdiya-1916
+site:
+  groups:
+  - all
+  - confirmed
+  - ww2
+  tree_parent: morozov-fedor-1912
+  sib_mode: sameRing
+death:
+  year: 1974
+  date: '1974'

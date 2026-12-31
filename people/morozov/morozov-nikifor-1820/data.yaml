@@ -1,0 +1,37 @@
+id: morozov-nikifor-1820
+name:
+  full: Морозов Никифор Фролович
+  short: Никифор Морозов
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 7
+  relation: пра4дед (Морозовы)
+status: confirmed
+confidence: high
+birth:
+  year: 1820
+  date: ~1820
+  calendar: julian
+  precision: circa
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozov-alexey-1852
+  father:
+    id: morozov-frol-1786
+    status: hypothesis
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1889
+  date: '1889'

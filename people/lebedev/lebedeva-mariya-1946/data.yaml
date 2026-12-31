@@ -1,0 +1,39 @@
+id: lebedeva-mariya-1946
+name:
+  full: Волкова (Лебедева) Мария Андреевна
+  short: Мария Лебедева
+  surname: Волкова
+sex: F
+living: living
+privacy: restricted
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 3
+  relation: бабушка по матери
+status: confirmed
+confidence: high
+birth:
+  year: 1946
+  date: '1946'
+  calendar: gregorian
+  precision: year
+  place: г. Самара
+  lat: 53.195
+  lon: 50.1
+relations:
+  children:
+  - volkova-elena-1970
+  - volkov-andrey-1974
+  spouses:
+  - volkov-nikolay-1944
+  father: lebedev-andrey-1919
+  mother: orlova-tatyana-1921
+  siblings:
+  - lebedev-sergey-1949
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+occupation: библиотекарь

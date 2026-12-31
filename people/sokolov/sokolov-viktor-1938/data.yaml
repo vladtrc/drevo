@@ -1,0 +1,39 @@
+id: sokolov-viktor-1938
+name:
+  full: Соколов Виктор Иванович
+  short: Виктор Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 3
+  relation: брат деда Сергея
+status: confirmed
+confidence: high
+birth:
+  year: 1938
+  date: '1938'
+  calendar: gregorian
+  precision: year
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  father: sokolov-ivan-1914
+  mother: gromova-ekaterina-1916
+  siblings:
+  - sokolov-sergey-1940
+  - sokolova-galina-1946
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-sergey-1940
+  sib_mode: sameRing
+death:
+  year: 2004
+  date: '2004'

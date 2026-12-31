@@ -1,0 +1,36 @@
+id: morozov-frol-1786
+name:
+  full: Морозов Фрол (гипотеза, 1816 г.)
+  short: Фрол Морозов?
+  surname: Морозов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: morozov
+  generation: 8
+  relation: гипотеза в пра5деды
+status: hypothesis
+confidence: low
+birth:
+  year: 1786
+  date: ~1786
+  calendar: julian
+  precision: circa
+  place: г. Тотьма, Вологодская губ.
+  lat: 59.976
+  lon: 42.762
+relations:
+  children:
+  - id: morozov-nikifor-1820
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true
+death:
+  year: 1851
+  date: '1851'
+notes: Гипотеза по именной росписи Вологодского уезда 1816 г.

@@ -1,0 +1,41 @@
+id: sokolov-dmitriy-1968
+name:
+  full: Соколов Дмитрий Сергеевич
+  short: Дмитрий Соколов
+  surname: Соколов
+sex: M
+living: living
+privacy: restricted
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 2
+  relation: отец
+status: confirmed
+confidence: high
+birth:
+  year: 1968
+  date: '1968'
+  calendar: gregorian
+  precision: year
+  place: г. Воронеж
+  lat: 51.672
+  lon: 39.184
+relations:
+  children:
+  - sokolov-alexey-1996
+  - sokolova-darya-1999
+  - sokolov-maxim-2002
+  spouses:
+  - volkova-elena-1970
+  father: sokolov-sergey-1940
+  mother: morozova-anna-1942
+  siblings:
+  - sokolova-olga-1965
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+occupation: инженер-конструктор

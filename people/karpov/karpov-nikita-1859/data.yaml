@@ -1,0 +1,39 @@
+id: karpov-nikita-1859
+name:
+  full: Карпов Никита Осипович
+  short: Никита Карпов
+  surname: Карпов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: volkov
+  generation: 6
+  relation: пра3дед (Карповы)
+status: candidate
+confidence: low
+birth:
+  year: 1859
+  date: ~1859
+  calendar: julian
+  precision: circa
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - karpov-egor-1890
+  father:
+    id: karpov-osip-1827
+    status: hypothesis
+site:
+  groups:
+  - all
+  - ural
+  - candidates
+  tree_dashed: true
+death:
+  year: 1925
+  date: '1925'
+notes: Кандидат из алфавитного указателя Кунгурского уезда (ГАПК).

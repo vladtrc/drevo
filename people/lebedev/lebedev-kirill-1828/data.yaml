@@ -1,0 +1,38 @@
+id: lebedev-kirill-1828
+name:
+  full: Лебедев Кирилл Савельевич
+  short: Кирилл Лебедев
+  surname: Лебедев
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: lebedev
+  generation: 7
+  relation: пра4дед (Лебедевы)
+status: candidate
+confidence: low
+birth:
+  year: 1828
+  date: ~1828
+  calendar: julian
+  precision: circa
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+relations:
+  children:
+  - lebedev-matvey-1860
+  father:
+    id: lebedev-saveliy-1796
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true
+death:
+  year: 1898
+  date: '1898'
+notes: Кандидат по X ревизии 1858 г. Самарской губернии.

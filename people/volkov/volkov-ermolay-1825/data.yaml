@@ -1,0 +1,38 @@
+id: volkov-ermolay-1825
+name:
+  full: Волков Ермолай Демидович
+  short: Ермолай Волков
+  surname: Волков
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 7
+  relation: пра4дед (Волковы)
+status: confirmed
+confidence: high
+birth:
+  year: 1825
+  date: ~1825
+  calendar: julian
+  precision: circa
+  place: г. Кунгур, Пермская губ.
+  lat: 57.434
+  lon: 56.944
+relations:
+  children:
+  - volkov-andrey-1857
+  father:
+    id: volkov-demid-1794
+    status: hypothesis
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1893
+  date: '1893'

@@ -1,0 +1,44 @@
+id: gromova-ekaterina-1916
+name:
+  full: Соколова (Громова) Екатерина Семёновна
+  short: Екатерина Громова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 4
+  relation: пра1бабушка по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1916
+  date: '1916'
+  calendar: julian
+  precision: year
+  place: с. Усмань, Тамбовская губ.
+  lat: 52.049
+  lon: 39.736
+relations:
+  children:
+  - sokolov-sergey-1940
+  - sokolov-viktor-1938
+  - sokolova-galina-1946
+  spouses:
+  - sokolov-ivan-1914
+  father: gromov-semen-1885
+  mother: gromova-akulina-1889
+  siblings:
+  - gromov-mikhail-1912
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1997
+  date: '1997'
+occupation: фельдшер

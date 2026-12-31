@@ -1,0 +1,38 @@
+id: orlov-gavriil-1861
+name:
+  full: Орлов Гавриил Платонович
+  short: Гавриил Орлов
+  surname: Орлов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: lebedev
+  generation: 6
+  relation: пра3дед (Орловы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1861
+  date: ~1861
+  calendar: julian
+  precision: circa
+  place: г. Сызрань, Симбирская губ.
+  lat: 53.155
+  lon: 48.468
+relations:
+  children:
+  - orlov-fedor-1892
+  father:
+    id: orlov-platon-1830
+    status: hypothesis
+site:
+  groups:
+  - all
+  - candidates
+  tree_dashed: true
+death:
+  year: 1927
+  date: '1927'
+notes: Гипотеза по мещанским спискам Сызрани 1890-х гг.

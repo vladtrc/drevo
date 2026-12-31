@@ -1,0 +1,39 @@
+id: volkova-zinaida-1922
+name:
+  full: Волкова Зинаида Семёновна
+  short: Зинаида Волкова
+  surname: Волкова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: volkov
+  generation: 4
+  relation: сестра пра1деда Петра
+status: confirmed
+confidence: high
+birth:
+  year: 1922
+  date: '1922'
+  calendar: gregorian
+  precision: year
+  place: г. Нижний Тагил
+  lat: 57.919
+  lon: 59.965
+relations:
+  father: volkov-semen-1889
+  mother: volkova-anastasiya-1892
+  siblings:
+  - volkov-petr-1918
+  - volkov-grigoriy-1915
+site:
+  groups:
+  - all
+  - confirmed
+  - ural
+  tree_parent: volkov-petr-1918
+  sib_mode: sameRing
+death:
+  year: 2003
+  date: '2003'

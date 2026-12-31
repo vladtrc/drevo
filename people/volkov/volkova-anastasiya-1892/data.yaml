@@ -1,0 +1,39 @@
+id: volkova-anastasiya-1892
+name:
+  full: Волкова Анастасия Михайловна
+  short: Анастасия Волкова
+  surname: Волкова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: volkov
+  generation: 5
+  relation: пра2бабушка (ветвь Волковых)
+status: confirmed
+confidence: high
+birth:
+  year: 1892
+  date: '1892'
+  calendar: julian
+  precision: year
+  place: г. Пермь
+  lat: 58.01
+  lon: 56.25
+relations:
+  children:
+  - volkov-petr-1918
+  - volkov-grigoriy-1915
+  - volkova-zinaida-1922
+  spouses:
+  - volkov-semen-1889
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - ural
+death:
+  year: 1968
+  date: '1968'

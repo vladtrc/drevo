@@ -1,0 +1,37 @@
+id: morozova-stefanida-1856
+name:
+  full: Морозова Стефанида Петровна
+  short: Стефанида Морозова
+  surname: Морозова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: morozov
+  generation: 6
+  relation: пра3бабушка (Морозовы)
+status: confirmed
+confidence: high
+birth:
+  year: 1856
+  date: ~1856
+  calendar: julian
+  precision: circa
+  place: д. Борки, Вологодская губ.
+  lat: 59.58
+  lon: 40.42
+relations:
+  children:
+  - morozov-vasiliy-1884
+  - morozov-prokofiy-1880
+  spouses:
+  - morozov-alexey-1852
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1928
+  date: '1928'

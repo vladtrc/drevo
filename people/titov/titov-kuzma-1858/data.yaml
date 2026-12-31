@@ -1,0 +1,37 @@
+id: titov-kuzma-1858
+name:
+  full: Титов Кузьма (гипотеза, с. Боброво)
+  short: Кузьма Титов?
+  surname: Титов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_candidate
+  branch: sokolov
+  generation: 6
+  relation: гипотеза в пра3деды (Титовы)
+status: hypothesis
+confidence: low
+birth:
+  year: 1858
+  date: ~1858
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+death:
+  year: 1920
+  date: '1920'
+relations:
+  children:
+  - id: titova-marfa-1888
+    status: hypothesis
+notes: Гипотеза об отце Марфы Титовой по односельчанам с. Боброво.
+site:
+  groups:
+  - all
+  - candidates
+  - voronezh
+  tree_dashed: true

@@ -1,0 +1,39 @@
+id: sokolova-galina-1946
+name:
+  full: Соколова Галина Ивановна
+  short: Галина Соколова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 3
+  relation: сестра деда Сергея
+status: confirmed
+confidence: high
+birth:
+  year: 1946
+  date: '1946'
+  calendar: gregorian
+  precision: year
+  place: г. Тамбов
+  lat: 52.721
+  lon: 41.452
+relations:
+  father: sokolov-ivan-1914
+  mother: gromova-ekaterina-1916
+  siblings:
+  - sokolov-sergey-1940
+  - sokolov-viktor-1938
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-sergey-1940
+  sib_mode: sameRing
+death:
+  year: 2022
+  date: '2022'

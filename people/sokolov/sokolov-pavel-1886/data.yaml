@@ -1,0 +1,45 @@
+id: sokolov-pavel-1886
+name:
+  full: Соколов Павел Григорьевич
+  short: Павел Соколов
+  surname: Соколов
+sex: M
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: sokolov
+  generation: 5
+  relation: пра2дед по отцу
+status: confirmed
+confidence: high
+birth:
+  year: 1886
+  date: ~1886
+  calendar: julian
+  precision: circa
+  place: с. Боброво, Воронежская губ.
+  lat: 51.096
+  lon: 40.021
+relations:
+  children:
+  - sokolov-ivan-1914
+  - sokolov-alexei-1910
+  - sokolova-praskovya-1918
+  spouses:
+  - titova-marfa-1888
+  father: sokolov-grigoriy-1854
+  mother: sokolova-ulyana-1858
+  siblings:
+  - sokolov-yakov-1882
+  - sokolova-avdotya-1890
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+  - voronezh
+death:
+  year: 1952
+  date: '1952'
+occupation: государственный крестьянин

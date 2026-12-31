@@ -1,0 +1,841 @@
+0 HEAD
+1 SOUR DREVO
+2 NAME Drevo — Семейный архив (Person-Bundle YAML)
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG Russian
+0 @I1@ INDI
+1 REFN belov-ilya-1886
+1 NAME Илья Захарович /Белов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1886
+2 PLAC г. Тотьма, Вологодская губ.
+1 DEAT
+2 DATE 1950
+1 OCCU лоцман на Сухоне
+1 FAMS @F1@
+0 @I2@ INDI
+1 REFN belova-pelageya-1915
+1 NAME (Белова) Пелагея Ильинична /Морозова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1915
+2 PLAC г. Тотьма, Вологодская губ.
+1 DEAT
+2 DATE 1994
+1 OCCU кружевница, колхозница
+1 FAMC @F1@
+1 FAMS @F8@
+0 @I3@ INDI
+1 REFN gromov-mikhail-1912
+1 NAME Михаил Семёнович /Громов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1912
+2 PLAC г. Тамбов
+1 DEAT
+2 DATE 1979
+1 FAMC @F2@
+0 @I4@ INDI
+1 REFN gromov-semen-1885
+1 NAME Семён Тимофеевич /Громов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1885
+2 PLAC с. Усмань, Тамбовская губ.
+1 DEAT
+2 DATE 1948
+1 OCCU кузнец
+1 FAMS @F2@
+0 @I5@ INDI
+1 REFN gromova-akulina-1889
+1 NAME Акулина Петровна /Громова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1889
+2 PLAC г. Тамбов
+1 DEAT
+2 DATE 1964
+1 FAMS @F2@
+0 @I6@ INDI
+1 REFN gromova-ekaterina-1916
+1 NAME (Громова) Екатерина Семёновна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1916
+2 PLAC с. Усмань, Тамбовская губ.
+1 DEAT
+2 DATE 1997
+1 OCCU фельдшер
+1 FAMC @F2@
+1 FAMS @F16@
+0 @I7@ INDI
+1 REFN karpov-egor-1890
+1 NAME Егор Никитич /Карпов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1890
+2 PLAC г. Кунгур, Пермская губ.
+1 DEAT
+2 DATE 1953
+1 OCCU кожевник
+1 FAMS @F3@
+0 @I8@ INDI
+1 REFN karpov-pavel-1917
+1 NAME Павел Егорович /Карпов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1917
+2 PLAC г. Екатеринбург
+1 DEAT
+2 DATE 1982
+1 FAMC @F3@
+0 @I9@ INDI
+1 REFN karpova-darya-1893
+1 NAME Дарья Васильевна /Карпова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1893
+2 PLAC г. Кунгур, Пермская губ.
+1 DEAT
+2 DATE 1971
+1 FAMS @F3@
+0 @I10@ INDI
+1 REFN karpova-nadezhda-1919
+1 NAME (Карпова) Надежда Егоровна /Волкова/
+1 SEX F
+1 BIRT
+2 DATE 1919
+2 PLAC г. Кунгур, Пермская губ.
+1 DEAT
+2 DATE 1999
+1 OCCU чертежница
+1 FAMC @F3@
+1 FAMS @F22@
+0 @I11@ INDI
+1 REFN kuznetsov-vasiliy-1884
+1 NAME Василий Никитич /Кузнецов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1884
+2 PLAC с. Боброво, Воронежская губ.
+1 DEAT
+2 DATE 1951
+1 ASSO @I42@
+2 RELA Godparent
+0 @I12@ INDI
+1 REFN lebedev-andrey-1919
+1 NAME Андрей Ильич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE 1919
+2 PLAC г. Самара
+1 DEAT
+2 DATE 1984
+1 OCCU речной механик, участник ВОВ
+1 FAMC @F5@
+1 FAMS @F4@
+0 @I13@ INDI
+1 REFN lebedev-ilya-1891
+1 NAME Илья Матвеевич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1891
+2 PLAC г. Самара
+1 DEAT
+2 DATE 1958
+1 OCCU машинист волжского парохода
+1 FAMC @F6@
+1 FAMS @F5@
+0 @I14@ INDI
+1 REFN lebedev-matvey-1860
+1 NAME Матвей Кириллович /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1860
+2 PLAC г. Самара
+2 NOTE ~1860
+1 DEAT
+2 DATE 1931
+1 OCCU бурлак, затем лодочник
+1 FAMS @F6@
+0 @I15@ INDI
+1 REFN lebedev-sergey-1949
+1 NAME Сергей Андреевич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE 1949
+2 PLAC г. Саратов
+1 DEAT
+2 DATE 2018
+1 FAMC @F4@
+0 @I16@ INDI
+1 REFN lebedev-vasiliy-1922
+1 NAME Василий Ильич /Лебедев/
+1 SEX M
+1 BIRT
+2 DATE 1922
+2 PLAC г. Казань
+1 DEAT
+2 DATE 1995
+1 FAMC @F5@
+0 @I17@ INDI
+1 REFN lebedeva-lukerya-1863
+1 NAME Лукерья Егоровна /Лебедева/
+1 SEX F
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1863
+2 PLAC г. Сызрань, Симбирская губ.
+2 NOTE ~1863
+1 DEAT
+2 DATE 1936
+1 FAMS @F6@
+0 @I18@ INDI
+1 REFN lebedeva-mariya-1946
+1 NAME (Лебедева) Мария Андреевна /Волкова/
+1 SEX F
+1 BIRT
+2 DATE 1946
+2 PLAC г. Самара
+1 OCCU библиотекарь
+1 FAMC @F4@
+1 FAMS @F21@
+0 @I19@ INDI
+1 REFN lebedeva-varvara-1894
+1 NAME Варвара Николаевна /Лебедева/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1894
+2 PLAC г. Казань
+1 DEAT
+2 DATE 1973
+1 FAMS @F5@
+0 @I20@ INDI
+1 REFN morozov-alexey-1852
+1 NAME Алексей Никифорович /Морозов/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1852
+2 PLAC д. Борки, Вологодская губ.
+2 NOTE ~1852
+1 DEAT
+2 DATE 1919
+1 OCCU черносошный крестьянин
+1 FAMC @F9@
+1 FAMS @F7@
+0 @I21@ INDI
+1 REFN morozov-fedor-1912
+1 NAME Фёдор Васильевич /Морозов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1912
+2 PLAC д. Борки, Вологодская губ.
+1 DEAT
+2 DATE 1943
+1 OCCU плотник, красноармеец (ВОВ)
+1 FAMC @F10@
+1 FAMS @F8@
+0 @I22@ INDI
+1 REFN morozov-nikifor-1820
+1 NAME Никифор Фролович /Морозов/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1820
+2 PLAC д. Борки, Вологодская губ.
+2 NOTE ~1820
+1 DEAT
+2 DATE 1889
+1 FAMS @F9@
+0 @I23@ INDI
+1 REFN morozov-nikolay-1939
+1 NAME Николай Фёдорович /Морозов/
+1 SEX M
+1 BIRT
+2 DATE 1939
+2 PLAC г. Вологда
+1 DEAT
+2 DATE 1998
+1 FAMC @F8@
+0 @I24@ INDI
+1 REFN morozov-prokofiy-1880
+1 NAME Прокофий Алексеевич /Морозов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1880
+2 PLAC д. Борки, Вологодская губ.
+1 DEAT
+2 DATE 1933
+1 FAMC @F7@
+0 @I25@ INDI
+1 REFN morozov-stepan-1909
+1 NAME Степан Васильевич /Морозов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1909
+2 PLAC г. Тотьма, Вологодская губ.
+1 DEAT
+2 DATE 1974
+1 FAMC @F10@
+0 @I26@ INDI
+1 REFN morozov-vasiliy-1884
+1 NAME Василий Алексеевич /Морозов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 18 JAN 1884
+2 PLAC д. Борки, Вологодская губ.
+2 NOTE 18.01.1884 ст. ст.
+2 SOUR @SA0002@
+1 DEAT
+2 DATE 1948
+1 OCCU бондарь, крестьянин
+1 SOUR @SA0002@
+1 FAMC @F7@
+1 FAMS @F10@
+0 @I27@ INDI
+1 REFN morozova-anna-1942
+1 NAME (Морозова) Анна Фёдоровна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1942
+2 PLAC д. Борки, Вологодская губ.
+1 DEAT
+2 DATE 2021
+1 OCCU учитель русского языка
+1 FAMC @F8@
+1 FAMS @F18@
+0 @I28@ INDI
+1 REFN morozova-domna-1887
+1 NAME Домна Алексеевна /Морозова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1887
+2 PLAC д. Борки, Вологодская губ.
+1 DEAT
+2 DATE 1955
+1 FAMS @F10@
+0 @I29@ INDI
+1 REFN morozova-klavdiya-1916
+1 NAME Клавдия Васильевна /Морозова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1916
+2 PLAC г. Архангельск
+1 DEAT
+2 DATE 1991
+1 FAMC @F10@
+0 @I30@ INDI
+1 REFN morozova-stefanida-1856
+1 NAME Стефанида Петровна /Морозова/
+1 SEX F
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1856
+2 PLAC д. Борки, Вологодская губ.
+2 NOTE ~1856
+1 DEAT
+2 DATE 1928
+1 FAMS @F7@
+0 @I31@ INDI
+1 REFN orlov-fedor-1892
+1 NAME Фёдор Гаврилович /Орлов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1892
+2 PLAC г. Сызрань, Симбирская губ.
+1 DEAT
+2 DATE 1962
+1 OCCU мещанин, приказчик
+1 FAMS @F11@
+0 @I32@ INDI
+1 REFN orlova-agrafena-1895
+1 NAME Аграфена Степановна /Орлова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1895
+2 PLAC г. Саратов
+1 DEAT
+2 DATE 1975
+1 FAMS @F11@
+0 @I33@ INDI
+1 REFN orlova-tatyana-1921
+1 NAME (Орлова) Татьяна Фёдоровна /Лебедева/
+1 SEX F
+1 BIRT
+2 DATE 1921
+2 PLAC г. Сызрань, Симбирская губ.
+1 DEAT
+2 DATE 2002
+1 OCCU бухгалтер
+1 FAMC @F11@
+1 FAMS @F4@
+0 @I34@ INDI
+1 REFN orlova-vera-1925
+1 NAME Вера Фёдоровна /Орлова/
+1 SEX F
+1 BIRT
+2 DATE 1925
+2 PLAC г. Саратов
+1 DEAT
+2 DATE 2009
+1 FAMC @F11@
+0 @I35@ INDI
+1 REFN petrova-feodosiya-1888
+1 NAME Феодосия Ивановна /Петрова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1860
+2 PLAC д. Борки, Вологодская губ.
+1 DEAT
+2 DATE 1924
+1 ASSO @I26@
+2 RELA Godparent
+0 @I36@ INDI
+1 REFN smirnov-igor-1966
+1 NAME Игорь Павлович /Смирнов/
+1 SEX M
+1 BIRT
+2 DATE 1966
+2 PLAC г. Воронеж
+1 FAMS @F12@
+0 @I37@ INDI
+1 REFN sokolov-alexei-1910
+1 NAME Алексей Павлович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1910
+2 PLAC с. Боброво, Воронежская губ.
+1 DEAT
+2 DATE 1943
+1 OCCU красноармеец, погиб под Курском
+1 FAMC @F17@
+0 @I38@ INDI
+1 REFN sokolov-alexey-1996
+1 NAME Алексей Дмитриевич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 1996
+2 PLAC г. Воронеж
+1 FAMC @F13@
+0 @I39@ INDI
+1 REFN sokolov-dmitriy-1968
+1 NAME Дмитрий Сергеевич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 1968
+2 PLAC г. Воронеж
+1 OCCU инженер-конструктор
+1 FAMC @F18@
+1 FAMS @F13@
+0 @I40@ INDI
+1 REFN sokolov-efim-1822
+1 NAME Ефим Назарович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1822
+2 PLAC с. Боброво, Воронежская губ.
+2 NOTE ~1822
+1 DEAT
+2 DATE 1894
+1 OCCU однодворец (X ревизия 1858 г.)
+1 FAMS @F14@
+0 @I41@ INDI
+1 REFN sokolov-grigoriy-1854
+1 NAME Григорий Ефимович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1854
+2 PLAC с. Боброво, Воронежская губ.
+2 NOTE ~1854
+1 DEAT
+2 DATE 1924
+1 OCCU крестьянин-однодворец
+1 FAMC @F14@
+1 FAMS @F15@
+0 @I42@ INDI
+1 REFN sokolov-ivan-1914
+1 NAME Иван Павлович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 3 FEB 1914
+2 PLAC с. Боброво, Воронежская губ.
+2 NOTE 03.02.1914 ст. ст.
+1 DEAT
+2 DATE 1988
+1 OCCU агроном, участник ВОВ
+1 SOUR @SA0001@
+1 FAMC @F17@
+1 FAMS @F16@
+0 @I43@ INDI
+1 REFN sokolov-maxim-2002
+1 NAME Максим Дмитриевич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 2002
+2 PLAC г. Москва
+1 FAMC @F13@
+0 @I44@ INDI
+1 REFN sokolov-pavel-1886
+1 NAME Павел Григорьевич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1886
+2 PLAC с. Боброво, Воронежская губ.
+2 NOTE ~1886
+1 DEAT
+2 DATE 1952
+1 OCCU государственный крестьянин
+1 FAMC @F15@
+1 FAMS @F17@
+0 @I45@ INDI
+1 REFN sokolov-sergey-1940
+1 NAME Сергей Иванович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 14 MAY 1940
+2 PLAC с. Боброво, Воронежская губ.
+2 NOTE 14.05.1940
+1 DEAT
+2 DATE 2016
+1 OCCU инженер-механик
+1 SOUR @SD0001@
+1 FAMC @F16@
+1 FAMS @F18@
+0 @I46@ INDI
+1 REFN sokolov-trofim-1850
+1 NAME Трофим Ефимович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1850
+2 PLAC с. Боброво, Воронежская губ.
+1 DEAT
+2 DATE 1916
+1 FAMC @F14@
+0 @I47@ INDI
+1 REFN sokolov-viktor-1938
+1 NAME Виктор Иванович /Соколов/
+1 SEX M
+1 BIRT
+2 DATE 1938
+2 PLAC с. Боброво, Воронежская губ.
+1 DEAT
+2 DATE 2004
+1 FAMC @F16@
+0 @I48@ INDI
+1 REFN sokolov-yakov-1882
+1 NAME Яков Григорьевич /Соколов/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1882
+2 PLAC с. Боброво, Воронежская губ.
+1 DEAT
+2 DATE 1937
+1 FAMC @F15@
+0 @I49@ INDI
+1 REFN sokolova-avdotya-1890
+1 NAME Авдотья Григорьевна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1890
+2 PLAC с. Усмань, Тамбовская губ.
+1 DEAT
+2 DATE 1961
+1 FAMC @F15@
+0 @I50@ INDI
+1 REFN sokolova-darya-1999
+1 NAME Дарья Дмитриевна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1999
+2 PLAC г. Воронеж
+1 FAMC @F13@
+0 @I51@ INDI
+1 REFN sokolova-galina-1946
+1 NAME Галина Ивановна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1946
+2 PLAC г. Тамбов
+1 DEAT
+2 DATE 2022
+1 FAMC @F16@
+0 @I52@ INDI
+1 REFN sokolova-olga-1965
+1 NAME Ольга Сергеевна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1965
+2 PLAC г. Воронеж
+1 FAMC @F18@
+1 FAMS @F12@
+0 @I53@ INDI
+1 REFN sokolova-praskovya-1918
+1 NAME Прасковья Павловна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1918
+2 PLAC с. Усмань, Тамбовская губ.
+1 DEAT
+2 DATE 1995
+1 FAMC @F17@
+0 @I54@ INDI
+1 REFN volkov-andrey-1857
+1 NAME Андрей Ермолаевич /Волков/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1857
+2 PLAC г. Кунгур, Пермская губ.
+2 NOTE ~1857
+1 DEAT
+2 DATE 1926
+1 OCCU горнозаводской мастеровой
+1 FAMC @F20@
+1 FAMS @F19@
+0 @I55@ INDI
+1 REFN volkov-andrey-1974
+1 NAME Андрей Николаевич /Волков/
+1 SEX M
+1 BIRT
+2 DATE 1974
+2 PLAC г. Екатеринбург
+1 FAMC @F21@
+0 @I56@ INDI
+1 REFN volkov-ermolay-1825
+1 NAME Ермолай Демидович /Волков/
+1 SEX M
+1 BIRT
+2 DATE ABT @#DJULIAN@ 1825
+2 PLAC г. Кунгур, Пермская губ.
+2 NOTE ~1825
+1 DEAT
+2 DATE 1893
+1 FAMS @F20@
+0 @I57@ INDI
+1 REFN volkov-grigoriy-1915
+1 NAME Григорий Семёнович /Волков/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1915
+2 PLAC г. Кунгур, Пермская губ.
+1 DEAT
+2 DATE 1944
+1 OCCU сержант, погиб в ВОВ
+1 FAMC @F23@
+0 @I58@ INDI
+1 REFN volkov-ignat-1885
+1 NAME Игнат Андреевич /Волков/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1885
+2 PLAC г. Кунгур, Пермская губ.
+1 DEAT
+2 DATE 1941
+1 FAMC @F19@
+0 @I59@ INDI
+1 REFN volkov-nikolay-1944
+1 NAME Николай Петрович /Волков/
+1 SEX M
+1 BIRT
+2 DATE 1944
+2 PLAC г. Нижний Тагил
+1 DEAT
+2 DATE 2019
+1 OCCU мастер литейного цеха
+1 FAMC @F22@
+1 FAMS @F21@
+0 @I60@ INDI
+1 REFN volkov-petr-1918
+1 NAME Пётр Семёнович /Волков/
+1 SEX M
+1 BIRT
+2 DATE 1918
+2 PLAC г. Пермь
+1 DEAT
+2 DATE 1991
+1 OCCU токарь, труженик тыла
+1 FAMC @F23@
+1 FAMS @F22@
+0 @I61@ INDI
+1 REFN volkov-semen-1889
+1 NAME Семён Андреевич /Волков/
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 1889
+2 PLAC г. Пермь
+1 DEAT
+2 DATE 1957
+1 OCCU мастеровой казённого завода
+1 FAMC @F19@
+1 FAMS @F23@
+0 @I62@ INDI
+1 REFN volkov-vladimir-1949
+1 NAME Владимир Петрович /Волков/
+1 SEX M
+1 BIRT
+2 DATE 1949
+2 PLAC г. Екатеринбург
+1 DEAT
+2 DATE 2012
+1 FAMC @F22@
+0 @I63@ INDI
+1 REFN volkova-anastasiya-1892
+1 NAME Анастасия Михайловна /Волкова/
+1 SEX F
+1 BIRT
+2 DATE @#DJULIAN@ 1892
+2 PLAC г. Пермь
+1 DEAT
+2 DATE 1968
+1 FAMS @F23@
+0 @I64@ INDI
+1 REFN volkova-elena-1970
+1 NAME (Волкова) Елена Николаевна /Соколова/
+1 SEX F
+1 BIRT
+2 DATE 1970
+2 PLAC г. Нижний Тагил
+1 OCCU врач-терапевт
+1 FAMC @F21@
+1 FAMS @F13@
+0 @I65@ INDI
+1 REFN volkova-valentina-1941
+1 NAME Валентина Петровна /Волкова/
+1 SEX F
+1 BIRT
+2 DATE 1941
+2 PLAC г. Пермь
+1 DEAT
+2 DATE 2015
+1 FAMC @F22@
+0 @I66@ INDI
+1 REFN volkova-zinaida-1922
+1 NAME Зинаида Семёновна /Волкова/
+1 SEX F
+1 BIRT
+2 DATE 1922
+2 PLAC г. Нижний Тагил
+1 DEAT
+2 DATE 2003
+1 FAMC @F23@
+0 @F1@ FAM
+1 HUSB @I1@
+1 CHIL @I2@
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I3@
+1 CHIL @I6@
+0 @F3@ FAM
+1 HUSB @I7@
+1 WIFE @I9@
+1 CHIL @I8@
+1 CHIL @I10@
+0 @F4@ FAM
+1 HUSB @I12@
+1 WIFE @I33@
+1 CHIL @I15@
+1 CHIL @I18@
+0 @F5@ FAM
+1 HUSB @I13@
+1 WIFE @I19@
+1 CHIL @I12@
+1 CHIL @I16@
+0 @F6@ FAM
+1 HUSB @I14@
+1 WIFE @I17@
+1 CHIL @I13@
+0 @F7@ FAM
+1 HUSB @I20@
+1 WIFE @I30@
+1 CHIL @I24@
+1 CHIL @I26@
+0 @F8@ FAM
+1 HUSB @I21@
+1 WIFE @I2@
+1 CHIL @I23@
+1 CHIL @I27@
+0 @F9@ FAM
+1 HUSB @I22@
+1 CHIL @I20@
+0 @F10@ FAM
+1 HUSB @I26@
+1 WIFE @I28@
+1 CHIL @I21@
+1 CHIL @I25@
+1 CHIL @I29@
+0 @F11@ FAM
+1 HUSB @I31@
+1 WIFE @I32@
+1 CHIL @I33@
+1 CHIL @I34@
+0 @F12@ FAM
+1 HUSB @I36@
+1 WIFE @I52@
+0 @F13@ FAM
+1 HUSB @I39@
+1 WIFE @I64@
+1 CHIL @I38@
+1 CHIL @I43@
+1 CHIL @I50@
+0 @F14@ FAM
+1 HUSB @I40@
+1 CHIL @I41@
+1 CHIL @I46@
+0 @F15@ FAM
+1 HUSB @I41@
+1 CHIL @I44@
+1 CHIL @I48@
+1 CHIL @I49@
+0 @F16@ FAM
+1 HUSB @I42@
+1 WIFE @I6@
+1 CHIL @I45@
+1 CHIL @I47@
+1 CHIL @I51@
+0 @F17@ FAM
+1 HUSB @I44@
+1 CHIL @I37@
+1 CHIL @I42@
+1 CHIL @I53@
+0 @F18@ FAM
+1 HUSB @I45@
+1 WIFE @I27@
+1 CHIL @I39@
+1 CHIL @I52@
+0 @F19@ FAM
+1 HUSB @I54@
+1 CHIL @I58@
+1 CHIL @I61@
+0 @F20@ FAM
+1 HUSB @I56@
+1 CHIL @I54@
+0 @F21@ FAM
+1 HUSB @I59@
+1 WIFE @I18@
+1 CHIL @I55@
+1 CHIL @I64@
+0 @F22@ FAM
+1 HUSB @I60@
+1 WIFE @I10@
+1 CHIL @I59@
+1 CHIL @I62@
+1 CHIL @I65@
+0 @F23@ FAM
+1 HUSB @I61@
+1 WIFE @I63@
+1 CHIL @I57@
+1 CHIL @I60@
+1 CHIL @I66@
+0 @SA0001@ SOUR
+1 TITL Наградной лист (демо-скан, ограничен для рехостинга)
+1 PUBL ЦАМО (демо), Ф. 33, Оп. 686044, Д. 101
+1 NOTE Дата: 1944 | URL: https://pamyat-naroda.ru/
+0 @SA0002@ SOUR
+1 TITL Выписка из метрической книги 1884 г. (демо)
+1 PUBL ГАВО Вологда (демо), Ф. 496, Оп. 19, Д. 312
+1 NOTE Дата: 18.01.1884 ст. ст. | URL: https://gosarchive.gov35.ru/
+0 @SD0001@ SOUR
+1 TITL Семейная памятная запись (демо, разрешена публикация)
+1 NOTE Дата: 1965
+0 TRLR

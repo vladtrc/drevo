@@ -1,0 +1,37 @@
+id: orlova-agrafena-1895
+name:
+  full: Орлова Аграфена Степановна
+  short: Аграфена Орлова
+  surname: Орлова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: direct
+  branch: lebedev
+  generation: 5
+  relation: пра2бабушка (линия Орловых)
+status: confirmed
+confidence: high
+birth:
+  year: 1895
+  date: '1895'
+  calendar: julian
+  precision: year
+  place: г. Саратов
+  lat: 51.533
+  lon: 46.034
+relations:
+  children:
+  - orlova-tatyana-1921
+  - orlova-vera-1925
+  spouses:
+  - orlov-fedor-1892
+site:
+  groups:
+  - all
+  - direct
+  - confirmed
+death:
+  year: 1975
+  date: '1975'

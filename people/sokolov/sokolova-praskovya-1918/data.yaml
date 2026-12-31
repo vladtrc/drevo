@@ -1,0 +1,39 @@
+id: sokolova-praskovya-1918
+name:
+  full: Соколова Прасковья Павловна
+  short: Прасковья Соколова
+  surname: Соколова
+sex: F
+living: deceased
+privacy: public
+bloodline:
+  scope: blood_sibling
+  branch: sokolov
+  generation: 4
+  relation: сестра пра1деда Ивана
+status: confirmed
+confidence: high
+birth:
+  year: 1918
+  date: '1918'
+  calendar: gregorian
+  precision: year
+  place: с. Усмань, Тамбовская губ.
+  lat: 52.049
+  lon: 39.736
+relations:
+  father: sokolov-pavel-1886
+  mother: titova-marfa-1888
+  siblings:
+  - sokolov-ivan-1914
+  - sokolov-alexei-1910
+site:
+  groups:
+  - all
+  - confirmed
+  - voronezh
+  tree_parent: sokolov-ivan-1914
+  sib_mode: sameRing
+death:
+  year: 1995
+  date: '1995'
