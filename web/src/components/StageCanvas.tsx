@@ -159,6 +159,7 @@ export function StageCanvas(props: StageCanvasProps) {
   let zoomBehavior!: d3.ZoomBehavior<SVGSVGElement, unknown>;
   let linkSel!: d3.Selection<SVGPathElement, d3.HierarchyLink<SitePerson>, SVGGElement, unknown>;
   let nodeSel!: d3.Selection<SVGRectElement, d3.HierarchyNode<SitePerson>, SVGGElement, unknown>;
+  let currentPos: Record<string, NodePos> = {};
   let prevView: ViewMode | null = null;
 
   const minYear = () => props.data.meta.minYear || 1800;
@@ -722,13 +723,27 @@ export function StageCanvas(props: StageCanvasProps) {
     return `M${a.x},${a.y} L${b.x},${b.y}`;
   };
 
+  const nodeBaseOpacity = (
+    n: d3.HierarchyNode<SitePerson>,
+    activeSet: Set<string>,
+    pos: Record<string, NodePos>
+  ): number => {
+    const pt = pos[n.id!];
+    if (!pt || pt.op <= 0) return 0;
+    return activeSet.has(n.id!) ? pt.op : 0.08;
+  };
+
   const linkBaseOpacity = (
     l: d3.HierarchyLink<SitePerson>,
     v: ViewMode,
-    activeSet: Set<string>
+    activeSet: Set<string>,
+    pos: Record<string, NodePos>
   ): number => {
     const s = l.source.data;
     const t = l.target.data;
+    const pa = pos[s.id];
+    const pb = pos[t.id];
+    if (!pa || !pb || pa.op <= 0 || pb.op <= 0) return 0;
     if (!activeSet.has(s.id) || !activeSet.has(t.id)) return 0.04;
     if (v === 'family') {
       const showNonBlood =
@@ -739,6 +754,9 @@ export function StageCanvas(props: StageCanvasProps) {
       return t.treeDashed ? 0.56 : 0.8;
     }
     if (v === 'tree') {
+      const scope = effectiveTreeScope();
+      if (scope !== 'all' && (isNonBlood(s) || isNonBlood(t))) return 0;
+      if (scope === 'direct' && (!s.direct || !t.direct)) return 0;
       if (isNonBlood(t)) return 0.45;
       if (t.kinship === 'sibling') return 0;
       return t.treeDashed ? 0.72 : 0.9;
@@ -747,7 +765,10 @@ export function StageCanvas(props: StageCanvasProps) {
       const yr = placeYear();
       return s.birth != null && t.birth != null && s.birth <= yr && t.birth <= yr ? 0.42 : 0;
     }
-    if (v === 'time') return t.treeDashed ? 0.28 : 0.45;
+    if (v === 'time') {
+      if (s.birth == null || t.birth == null) return 0;
+      return t.treeDashed ? 0.28 : 0.45;
+    }
     return t.treeDashed ? 0.5 : 0.72;
   };
 
@@ -779,16 +800,13 @@ export function StageCanvas(props: StageCanvasProps) {
   };
 
   const highlightChain = (d: d3.HierarchyNode<SitePerson> | null) => {
+    if (!nodeSel || !linkSel) return;
     const v = props.view;
     const activeSet = getActiveSet();
+    const pos = currentPos;
     if (!d) {
-      nodeSel.attr('opacity', (n) => {
-        const p = n.data;
-        if (!activeSet.has(p.id)) return 0.08;
-        if (v === 'tree' && p.kinship === 'sibling') return 0;
-        return 1;
-      });
-      linkSel.attr('stroke-opacity', (l) => linkBaseOpacity(l, v, activeSet));
+      nodeSel.attr('opacity', (n) => nodeBaseOpacity(n, activeSet, pos));
+      linkSel.attr('stroke-opacity', (l) => linkBaseOpacity(l, v, activeSet, pos));
       return;
     }
     const chain = new Set<string>([d.id!]);
@@ -799,12 +817,15 @@ export function StageCanvas(props: StageCanvasProps) {
     }
     d.descendants().forEach((n) => chain.add(n.id!));
     nodeSel.attr('opacity', (n) => {
-      if (v === 'tree' && n.data.kinship === 'sibling') return 0;
-      return chain.has(n.id!) ? 1 : 0.1;
+      const base = nodeBaseOpacity(n, activeSet, pos);
+      if (base <= 0) return 0;
+      return chain.has(n.id!) ? Math.max(base, 0.95) : Math.min(base, 0.1);
     });
-    linkSel.attr('stroke-opacity', (l) =>
-      chain.has(l.source.id!) && chain.has(l.target.id!) ? 0.92 : 0.05
-    );
+    linkSel.attr('stroke-opacity', (l) => {
+      const base = linkBaseOpacity(l, v, activeSet, pos);
+      if (base <= 0) return 0;
+      return chain.has(l.source.id!) && chain.has(l.target.id!) ? 0.92 : Math.min(base, 0.05);
+    });
   };
 
   const renderSparkline = () => {
@@ -947,10 +968,16 @@ export function StageCanvas(props: StageCanvasProps) {
     const activeSet = getActiveSet();
 
     d3.select(svgEl).attr('viewBox', `0 0 ${w} ${h}`);
+    hideTooltip();
+    linkSel?.interrupt();
+    nodeSel?.interrupt();
+    // Halos and labels are drawn at their final position, so an interrupted fade must not leave them half-transparent
+    [gHalos, gLabels].forEach((layer) => layer.interrupt().attr('opacity', null));
 
     if (v === 'records') return;
 
     const pos = computeViewCoords(v);
+    currentPos = pos;
 
     gBg.selectAll('*').remove();
     gHalos.selectAll('*').remove();
@@ -1348,56 +1375,103 @@ export function StageCanvas(props: StageCanvasProps) {
       });
     }
 
-    const dur = animate ? 520 : 0;
+    const linkDash = (l: d3.HierarchyLink<SitePerson>) => {
+      const t = l.target.data;
+      if (isNonBlood(t)) return '3 3';
+      return t.treeDashed ? '4 3.2' : 'none';
+    };
+    const linkStroke = (l: d3.HierarchyLink<SitePerson>) => {
+      const t = l.target.data;
+      if (isNonBlood(t)) return neutralStroke(dark);
+      return branchColor(pal, t.branch, dark);
+    };
+    const linkWidth = (l: d3.HierarchyLink<SitePerson>) => {
+      const t = l.target.data;
+      if (v === 'time') return 0.9;
+      if (v === 'places') return 1.15;
+      if (isNonBlood(t)) return 1.05;
+      if (t.kinship === 'sibling') return 1.0;
+      return spineStrokeW(l.target.depth, t.direct, t.treeDashed);
+    };
+    const nodeTransform = (n: d3.HierarchyNode<SitePerson>) => {
+      const pt = pos[n.id!] || { x: w / 2, y: h / 2, rot: 0 };
+      return `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${pt.rot.toFixed(1)})`;
+    };
 
+    // Set non-interpolatable dash patterns & pointer-events immediately to prevent SVG raster artifacts
     linkSel
-      .transition()
-      .duration(dur)
-      .ease(d3.easeCubicInOut)
-      .attr('d', (l) => linkPath(l, pos, v))
-      .attr('stroke', (l) => {
-        const t = l.target.data;
-        if (isNonBlood(t)) return neutralStroke(dark);
-        return branchColor(pal, t.branch, dark);
-      })
-      .attr('stroke-width', (l) => {
-        const t = l.target.data;
-        if (v === 'time') return 0.9;
-        if (v === 'places') return 1.15;
-        if (isNonBlood(t)) return 1.05;
-        if (t.kinship === 'sibling') return 1.0;
-        return spineStrokeW(l.target.depth, t.direct, t.treeDashed);
-      })
-      .attr('stroke-dasharray', (l) => {
-        const t = l.target.data;
-        if (isNonBlood(t)) return '3 3';
-        return t.treeDashed ? '4 3.2' : '';
-      })
-      .attr('stroke-opacity', (l) => linkBaseOpacity(l, v, activeSet));
+      .attr('stroke-dasharray', linkDash)
+      .style('visibility', (l) =>
+        linkBaseOpacity(l, v, activeSet, pos) > 0 || animate ? 'visible' : 'hidden'
+      );
 
     nodeSel
-      .transition()
-      .duration(dur)
-      .ease(d3.easeCubicInOut)
-      .attr('x', (n) => -(pos[n.id!]?.w ?? 0) / 2)
-      .attr('y', (n) => -(pos[n.id!]?.h ?? 0) / 2)
-      .attr('width', (n) => pos[n.id!]?.w ?? 0)
-      .attr('height', (n) => pos[n.id!]?.h ?? 0)
-      .attr('rx', (n) => pos[n.id!]?.rx ?? 3)
-      .attr('transform', (n) => {
-        const pt = pos[n.id!] || { x: w / 2, y: h / 2, rot: 0 };
-        return `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${pt.rot.toFixed(1)})`;
-      })
-      .attr('fill', (n) => nodeFill(pal, n.data, dark))
-      .attr('stroke', (n) => nodeStroke(pal, n.data, dark))
-      .attr('stroke-width', (n) => nodeStrokeW(n.data))
-      .attr('stroke-dasharray', (n) => (n.data.confirmed ? '' : '2.2 1.8'))
-      .attr('opacity', (n) => {
-        const pt = pos[n.id!];
-        if (!pt || !pt.op) return 0;
-        return activeSet.has(n.id!) ? pt.op : 0.08;
-      })
-      .style('pointer-events', (n) => (pos[n.id!]?.op ? 'all' : 'none'));
+      .attr('stroke-dasharray', (n) => (n.data.confirmed ? 'none' : '2.2 1.8'))
+      .style('pointer-events', (n) => (nodeBaseOpacity(n, activeSet, pos) > 0 ? 'all' : 'none'))
+      .style('visibility', (n) =>
+        nodeBaseOpacity(n, activeSet, pos) > 0 || animate ? 'visible' : 'hidden'
+      );
+
+    if (animate) {
+      // Reveal halos and labels only once the nodes flying towards them are about to land
+      [gHalos, gLabels].forEach((layer) =>
+        layer.attr('opacity', 0).transition().delay(360).duration(200).attr('opacity', 1)
+      );
+
+      linkSel
+        .transition()
+        .duration(520)
+        .ease(d3.easeCubicInOut)
+        .attr('d', (l) => linkPath(l, pos, v))
+        .attr('stroke', linkStroke)
+        .attr('stroke-width', linkWidth)
+        .attr('stroke-opacity', (l) => linkBaseOpacity(l, v, activeSet, pos))
+        .on('end', function (l) {
+          if (linkBaseOpacity(l, v, activeSet, currentPos) <= 0) {
+            d3.select(this).style('visibility', 'hidden');
+          }
+        });
+
+      nodeSel
+        .transition()
+        .duration(520)
+        .ease(d3.easeCubicInOut)
+        .attr('x', (n) => -(pos[n.id!]?.w ?? 0) / 2)
+        .attr('y', (n) => -(pos[n.id!]?.h ?? 0) / 2)
+        .attr('width', (n) => pos[n.id!]?.w ?? 0)
+        .attr('height', (n) => pos[n.id!]?.h ?? 0)
+        .attr('rx', (n) => pos[n.id!]?.rx ?? 3)
+        .attr('transform', nodeTransform)
+        .attr('fill', (n) => nodeFill(pal, n.data, dark))
+        .attr('stroke', (n) => nodeStroke(pal, n.data, dark))
+        .attr('stroke-width', (n) => nodeStrokeW(n.data))
+        .attr('opacity', (n) => nodeBaseOpacity(n, activeSet, pos))
+        .on('end', function (n) {
+          if (nodeBaseOpacity(n, activeSet, currentPos) <= 0) {
+            d3.select(this).style('visibility', 'hidden');
+          }
+        });
+    } else {
+      linkSel
+        .attr('d', (l) => linkPath(l, pos, v))
+        .attr('stroke', linkStroke)
+        .attr('stroke-width', linkWidth)
+        .attr('stroke-opacity', (l) => linkBaseOpacity(l, v, activeSet, pos))
+        .style('visibility', (l) => (linkBaseOpacity(l, v, activeSet, pos) > 0 ? 'visible' : 'hidden'));
+
+      nodeSel
+        .attr('x', (n) => -(pos[n.id!]?.w ?? 0) / 2)
+        .attr('y', (n) => -(pos[n.id!]?.h ?? 0) / 2)
+        .attr('width', (n) => pos[n.id!]?.w ?? 0)
+        .attr('height', (n) => pos[n.id!]?.h ?? 0)
+        .attr('rx', (n) => pos[n.id!]?.rx ?? 3)
+        .attr('transform', nodeTransform)
+        .attr('fill', (n) => nodeFill(pal, n.data, dark))
+        .attr('stroke', (n) => nodeStroke(pal, n.data, dark))
+        .attr('stroke-width', (n) => nodeStrokeW(n.data))
+        .attr('opacity', (n) => nodeBaseOpacity(n, activeSet, pos))
+        .style('visibility', (n) => (nodeBaseOpacity(n, activeSet, pos) > 0 ? 'visible' : 'hidden'));
+    }
 
     if (v === 'places') {
       renderSparkline();
