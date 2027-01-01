@@ -885,22 +885,23 @@ export function StageCanvas(props: StageCanvasProps) {
     try {
       const pts = props.data.persons.filter(hasMapPoint);
       let initCenter: [number, number] = [48.5, 54.0];
-      let initZoom = 3.5;
+      let initBounds: [[number, number], [number, number]] | undefined;
       if (pts.length) {
-        const avgLon = d3.mean(pts, (p) => p.lon!) ?? 48.5;
-        const avgLat = d3.mean(pts, (p) => p.lat!) ?? 54.0;
-        const span = Math.max(
-          (d3.max(pts, (p) => p.lon!) ?? 0) - (d3.min(pts, (p) => p.lon!) ?? 0),
-          (d3.max(pts, (p) => p.lat!) ?? 0) - (d3.min(pts, (p) => p.lat!) ?? 0)
-        );
-        initCenter = [avgLon, avgLat];
-        initZoom = span < 2 ? 7.0 : span < 8 ? 5.2 : span < 20 ? 4.2 : 3.3;
+        const [lonMin, lonMax] = d3.extent(pts, (p) => p.lon!) as [number, number];
+        const [latMin, latMax] = d3.extent(pts, (p) => p.lat!) as [number, number];
+        initCenter = [(lonMin + lonMax) / 2, (latMin + latMax) / 2];
+        initBounds = [[lonMin, latMin], [lonMax, latMax]];
       }
       const map = new maplibregl.Map({
         container: mapEl,
         style: 'https://tiles.openfreemap.org/styles/positron',
         center: initCenter,
-        zoom: initZoom,
+        zoom: 3.5,
+        ...(initBounds && {
+          bounds: initBounds,
+          // Bottom padding keeps points clear of the year slider
+          fitBoundsOptions: { padding: { top: 70, right: 80, bottom: 120, left: 80 }, maxZoom: 9 },
+        }),
         attributionControl: {},
       });
       const stripBorders = () => {
@@ -1002,6 +1003,34 @@ export function StageCanvas(props: StageCanvasProps) {
           .attr('font-size', 10.5)
           .attr('fill', mutedCol)
           .text(lbl);
+      });
+    }
+
+    if (v === 'places' && mapReady) {
+      const places = new Map<string, { p: SitePerson; bottom: number }>();
+      props.data.persons.forEach((p) => {
+        if (!hasMapPoint(p) || !p.place || !pos[p.id]?.op) return;
+        const key = `${p.lat!.toFixed(2)},${p.lon!.toFixed(2)}`;
+        const seen = places.get(key);
+        if (seen) seen.bottom = Math.max(seen.bottom, pos[p.id].y);
+        else places.set(key, { p, bottom: pos[p.id].y });
+      });
+      // Below the lowest dot: the base map prints town names above its own markers
+      places.forEach(({ p, bottom }) => {
+        const pt = geoToScreen(p.lat!, p.lon!, w, h);
+        gLabels
+          .append('text')
+          .attr('x', pt.x)
+          .attr('y', bottom + 20)
+          .attr('text-anchor', 'middle')
+          .attr('font-size', 12)
+          .attr('font-weight', 600)
+          .attr('fill', inkCol)
+          .attr('stroke', bgCol)
+          .attr('stroke-width', 3)
+          .attr('paint-order', 'stroke')
+          .style('pointer-events', 'none')
+          .text(p.place!.split(/[,(]/)[0].trim());
       });
     }
 
